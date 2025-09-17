@@ -1,4 +1,4 @@
-#include "warrior.h"
+#include "src/Occupation/warrior.h"
 #include "Enemy.h"
 #include "Battle.h"
 #include <windows.h>

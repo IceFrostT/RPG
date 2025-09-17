@@ -6,7 +6,9 @@
 #include "Enemy.h"
 #include <iostream>
 
-Enemy::Enemy() : name("哥布林"), hp(50), damage(5), defense(2) {}
+Enemy::Enemy(std::string n, int h, int d, int def)
+    : name(n), hp(h), damage(d), defense(def) {}
+
 
 int Enemy::getHP() const { return hp; }
 int Enemy::getDamage() const { return damage; }

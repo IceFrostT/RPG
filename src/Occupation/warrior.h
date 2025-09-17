@@ -6,7 +6,7 @@
 #ifndef RPG_WARRIOR_H
 #define RPG_WARRIOR_H
 
-#include "player.h"
+#include "../logic/player.h"
 
 class Warrior : public Player {
 public:
