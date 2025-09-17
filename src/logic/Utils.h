@@ -4,9 +4,13 @@
 
 #ifndef RPG_UTILS_H
 #define RPG_UTILS_H
+#include <vector>
 
 
 class Utils {
+    public:
+    static int levelUp_amount(int level);
+
 };
 
 

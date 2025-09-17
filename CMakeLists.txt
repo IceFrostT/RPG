@@ -11,6 +11,8 @@ add_executable(RPG main.cpp
         src/logic/Enemy.cpp
         src/logic/Enemy.h
         src/logic/Utils.cpp
-        src/logic/Utils.h)
+        src/logic/Utils.h
+        src/logic/warrior.cpp
+        src/logic/warrior.h)
 
 target_include_directories(RPG PRIVATE src/logic)
