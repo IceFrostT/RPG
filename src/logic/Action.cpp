@@ -10,7 +10,16 @@
 #include "../Shop/Shop.h"
 #include "Action.h"
 
-Action::Action(Player& p) : player(p) {}
+// Action.cpp
+Action::Action(Player& p)
+    : player(p),
+      weaponShop(weaponPool.getWeapons()),
+      potionShop(potionPool.getPotions()),
+      miscShop(miscPool.getOthers())
+{
+    // 可以在这里向weaponPool、potionPool、itemPool添加初始物品
+}
+
 
 void Action::showMenu() {
     int choice;
@@ -60,77 +69,127 @@ void Action::showMenu() {
 
 }
 
+// 展示玩家属性
 void Action::viewAttributes() {
     player.display();
+    inventory.showInventory();
 }
 
+// 休息恢复HP/MP
 void Action::rest() {
-    int healAmount = player.getMaxHP() / 2;
-    player.changeHeal(healAmount);
-    std::cout << "休息完成，恢复 " << healAmount << " 点HP。\n";
+    int heal = player.getMaxHP() / 2;
+    int restoreMP = player.getMP() / 2;
+    player.changeHeal(heal);
+    std::cout << "休息后恢复 " << heal << " HP 和 " << restoreMP << " MP\n";
 }
 
+// 遭遇随机敌人
 void Action::encounterRandomEnemy() {
-    // 从敌人池随机获取一个普通敌人
     Enemy enemy = enemyPool.getRandomNormal();
-    Battle battle(player, enemy);
-    battle.start();
+    std::cout << "你遇到了敌人：";
+    enemy.display();
+    battleEnemy(enemy);
 }
 
-
+// 挑战副本（多波敌人）
 void Action::challengeDungeon() {
-    std::vector<Enemy> dungeonEnemies;
-    // 副本挑战随机生成3个普通/精英敌人
-    for (int i = 0; i < 3; i++) {
-        // 30%概率生成精英
-        if (Utils::chance(0.3)) {
-            dungeonEnemies.push_back(enemyPool.getRandomElite());
-        } else {
-            dungeonEnemies.push_back(enemyPool.getRandomNormal());
-        }
-    }
-
-    // 逐个战斗
-    for (Enemy& e : dungeonEnemies) {
-        Battle battle(player, e);
-        battle.start();
-        if (player.getHP() <= 0) {
-            std::cout << "玩家在副本中阵亡！\n";
+    std::cout << "进入副本！\n";
+    for(int i=0;i<3;i++){
+        Enemy enemy = enemyPool.getRandomElite();
+        std::cout << "第 " << i+1 << " 波敌人出现：";
+        enemy.display();
+        battleEnemy(enemy);
+        if(player.getHP() <= 0){
+            std::cout << "你在副本中死亡！\n";
             return;
         }
     }
-
-    std::cout << "副本挑战完成！\n";
+    std::cout << "成功完成副本！\n";
 }
 
-
+// 管理装备
 void Action::manageEquipment() {
-    std::cout << "装备界面（TODO: 实现装备操作）\n";
+    std::cout << "打开背包...\n";
+    inventory.showInventory();
 }
 
+// 管理技能
 void Action::manageSkills() {
-    std::cout << "技能界面（TODO: 实现技能学习和使用）\n";
+    std::cout << "技能界面\n";
+    // Mage 可以castSpell等
 }
 
 void Action::shopInterface() {
-    shop.showItems();
-    int choice;
-    std::cout << "输入购买编号: ";
-    std::cin >> choice;
-    shop.buyItem(player, choice);
+    int shopChoice;
+    do {
+        std::cout << "1. 武器商店 2. 药剂商店 3. 杂货商店 0. 退出\n";
+        std::cin >> shopChoice;
+
+        Shop* currentShop = nullptr;
+        switch(shopChoice) {
+            case 1: currentShop = &weaponShop; break;
+            case 2: currentShop = &potionShop; break;
+            case 3: currentShop = &miscShop; break;
+            case 0: return;
+            default: std::cout << "无效选择\n"; continue;
+        }
+
+        currentShop->enterShop(player, inventory);
+    } while (shopChoice != 0);
 }
 
+
+
+
+// 随机事件
 void Action::randomEvent() {
-    std::cout << "随机事件触发！（TODO: 添加剧情/陷阱/奖励）\n";
+    double r = Utils::randDouble(0.0,1.0);
+    if(r < 0.5){
+        std::cout << "触发随机事件：获得金币50\n";
+        player.addGold(50);
+    } else {
+        std::cout << "触发随机事件：遭遇陷阱，损失20 HP\n";
+        player.changeHeal(-20);
+    }
 }
 
+// 挑战最终Boss
 void Action::challengeFinalBoss() {
-    Enemy boss = enemyPool.getBoss(); // 默认第一个Boss
-    Battle battle(player, boss);
-    battle.start();
+    Enemy boss = enemyPool.getBoss();
+    std::cout << "最终Boss出现：";
+    boss.display();
+    battleEnemy(boss);
 }
 
-
+// 抽奖
 void Action::lottery() {
-    std::cout << "抽奖系统（TODO: 实现随机奖励逻辑）\n";
+    std::cout << "抽奖系统！\n";
+    int r = Utils::randInt(1,100);
+    if(r <= 10){
+        std::cout << "获得稀有物品！\n";
+    } else {
+        std::cout << "获得普通物品！\n";
+    }
+}
+
+// 封装战斗流程
+void Action::battleEnemy(Enemy& enemy){
+    Battle battle(player, enemy);
+    battle.start();
+    if(enemy.getHP() <= 0){
+        obtainLoot(enemy);
+    }
+}
+
+// 掉落奖励分配
+void Action::obtainLoot(Enemy& enemy){
+    int gold = enemy.getGoldDrop();
+    player.addGold(gold);
+    std::cout << "获得金币：" << gold << "\n";
+
+    const auto& drops = enemy.getDeathDrop();
+    for(const auto& item: drops){
+        inventory.addItem(item);
+        std::cout << "获得物品：" << item.getName() << "\n";
+    }
 }

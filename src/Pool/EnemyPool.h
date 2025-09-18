@@ -6,20 +6,20 @@
 #define RPG_ENEMYPOOL_H
 
 #include <vector>
-#include "Enemy.h"
+
+class Enemy;
 
 class EnemyPool {
 private:
-    std::vector<Enemy> normalEnemies; // 普通敌人模板
-    std::vector<Enemy> eliteEnemies;  // 精英敌人模板
-    std::vector<Enemy> bossEnemies;   // Boss模板
+    std::vector<Enemy*> normalEnemies;
+    std::vector<Enemy*> eliteEnemies;
+    std::vector<Enemy*> bossEnemies;
 
 public:
     EnemyPool();
-
-    Enemy getRandomNormal();
-    Enemy getRandomElite();
-    Enemy getBoss(int index = 0); // 默认取第一个Boss
+    Enemy getRandomNormal() const;
+    Enemy getRandomElite() const;
+    Enemy getBoss(int index=0) const;
 };
 
-#endif
+#endif //RPG_ENEMYPOOL_H

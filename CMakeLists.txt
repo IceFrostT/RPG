@@ -21,7 +21,15 @@ add_executable(RPG main.cpp
         src/Pool/EnemyPool.cpp
         src/Pool/EnemyPool.h
         src/Shop/Item.cpp
-        src/Shop/Item.h)
+        src/Shop/Item.h
+        src/Shop/Inventory.cpp
+        src/Shop/Inventory.h
+        src/Pool/ItemPool.cpp
+        src/Pool/ItemPool.h
+        src/Occupation/Mage.cpp
+        src/Occupation/Mage.h
+        src/Occupation/Rogue.cpp
+        src/Occupation/Rogue.h)
 
 target_include_directories(RPG PRIVATE src/logic)
 target_include_directories(RPG PRIVATE src/Occupation)

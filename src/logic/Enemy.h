@@ -4,8 +4,11 @@
 
 #ifndef RPG_ENEMY_H
 #define RPG_ENEMY_H
-#include <string>
 
+#include <string>
+#include <vector>
+
+class Item;
 
 class Enemy {
 private:
@@ -13,18 +16,22 @@ private:
     int hp;
     int damage;
     int defense;
+    int goldDrop;
+    std::vector<Item*> deathDrop;
 
 public:
     Enemy();
-    Enemy(std::string n, int h, int d, int def); // 新增构造函数
+    Enemy(std::string n,int h,int d,int def,int gold,const std::vector<Item*>& drops);
 
     int getHP() const;
     int getDamage() const;
     int getDefense() const;
-    void display();
+    int getGoldDrop() const;
+    const std::vector<Item*>& getDeathDrop() const;
+
+    void display() const;
     void takeDamage(int damage_amount);
+    bool isDead() const;
 };
-
-
 
 #endif //RPG_ENEMY_H

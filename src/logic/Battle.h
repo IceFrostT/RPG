@@ -4,9 +4,9 @@
 
 #ifndef RPG_BATTLE_H
 #define RPG_BATTLE_H
-#include "Player.h"
-#include "Enemy.h"
 
+class Player;
+class Enemy;
 
 class Battle {
 private:
@@ -21,8 +21,6 @@ public:
     void playerTurn();
     void enemyTurn();
     bool isOver() const;
-
-
 
 };
 

@@ -1,12 +1,16 @@
 //
 // Created by lspic on 2025/9/10.
 //
+
 #include "Player.h"
-#include <iostream>
 #include "Utils.h"
+#include <iostream>
 
 Player::Player(const std::string &n, int health)
-    : name(n), hp(health), maxHP(health), damage(10), exp(0), level(1) {
+    : name(n), hp(health), maxHP(health), damage(5), exp(0), level(1),
+      MP(10), STR(5), INT(5), DEX(5), expEff(1.0), defense(2),
+      hitRate(5), hitDamage(10), MPDamage(5), gold(0) {
+    calculateDerivedStats();
 }
 
 // getters
@@ -15,82 +19,111 @@ int Player::getHP() const { return hp; }
 int Player::getMaxHP() const { return maxHP; }
 int Player::getDamage() const { return damage; }
 int Player::getExp() const { return exp; }
-int Player::getMP() const { return MP; }
 int Player::getLevel() const { return level; }
-
+int Player::getMP() const { return MP; }
 int Player::getSTR() const { return STR; }
 int Player::getINT() const { return INT; }
 int Player::getDEX() const { return DEX; }
-
-int Player::getexpEff() const { return expEff; }
-int Player::getdefense() const { return defense; }
-int Player::gethitRate() const { return hitRate; }
-int Player::gethitDamage() const { return hitDamage; }
+int Player::getExpEff() const { return static_cast<int>(expEff * 100); } // 百分比
+int Player::getDefense() const { return defense; }
+int Player::getHitRate() const { return hitRate; }
+int Player::getHitDamage() const { return hitDamage; }
 int Player::getMPDamage() const { return MPDamage; }
-
+int Player::getGold() const { return gold; }
 
 // 展示
 void Player::display() const {
-    std::cout << "[玩家] " << name
-            << " | 生命: " << hp << "/" << maxHP
-            << " | 等级: " << level
-            << " | 经验: " << exp
-            << " | 攻击力: " << damage
-            << std::endl;
+    std::cout << "=== " << name << " ===\n";
+    std::cout << "HP: " << hp << "/" << maxHP << " | MP: " << MP << "\n";
+    std::cout << "Level: " << level << " | Exp: " << exp << "\n";
+    std::cout << "STR: " << STR << " | INT: " << INT << " | DEX: " << DEX << "\n";
+    std::cout << "Damage: " << damage << " | Defense: " << defense
+              << " | CritRate: " << hitRate
+              << " | CritDamage: " << hitDamage
+              << " | MPDamage: " << MPDamage << "\n";
+    std::cout << "Gold: " << gold << "\n";
 }
 
-// 改变
-void Player::changeHeal(int heal_amount) {
+// 改变属性
+void Player::changeHeal(int heal_amount){
     hp += heal_amount;
-    if (hp > maxHP) hp = maxHP;
-    if (hp < 0) hp = 0;
+    if(hp > maxHP) hp = maxHP;
+    if(hp < 0) hp = 0;
 }
 
-void Player::gainExp(int exp_amount) {
-    exp = exp + exp_amount * (1 + expEff);      // 此处有经验获取效率
+void Player::gainExp(int exp_amount){
+    int actualExp = static_cast<int>(exp_amount * expEff);
+    exp += actualExp;
     int required = Utils::levelUp_amount(level);
-    while (exp >= required) {
+    while(exp >= required){
         exp -= required;
         LevelUp();
         required = Utils::levelUp_amount(level);
     }
+    std::cout << name << " 获得经验 " << actualExp << " (加成后)\n";
 }
 
-void Player::LevelUp() {
+void Player::LevelUp(){
     level++;
-    std::cout << name << " 升级到 " << level << " 级！\n";
-    int points = 5; // 升级可分配点数
-    std::cout << "你获得了 " << points << " 点属性点，可分配到 STR/INT/DEX。\n";
-    // 默认简单分配，实际可用输入/菜单选择
-    allocatePoints(points / 3, points / 3, points / 3);
+    int points = 3; // 每次升级3点可分配属性
+    std::cout << name << " 升级到 Level " << level
+              << "，获得 " << points << " 属性点\n";
     calculateDerivedStats();
 }
 
-void Player::allocatePoints(int strPoints, int intPoints, int dexPoints) {
+void Player::allocatePoints(int strPoints, int intPoints, int dexPoints){
     STR += strPoints;
     INT += intPoints;
     DEX += dexPoints;
-    std::cout << "分配属性点: 力量+" << strPoints
-            << ", 智力+" << intPoints
-            << ", 敏捷+" << dexPoints << "\n";
+    calculateDerivedStats();
 }
 
-void Player::calculateDerivedStats() {
-    maxHP = STR;
-    damage = STR * 0.5;
-    expEff = double(INT) * 0.01;
-    MP = INT;
+void Player::calculateDerivedStats(){
+    maxHP = 50 + STR * 10;
+    damage = 5 + STR * 2;
+    defense = 2 + DEX;
+    hitRate = 5 + DEX / 2;
+    hitDamage = 10 + STR / 2;
+    MP = 10 + INT * 5;
+    MPDamage = 5 + INT;
+    expEff = 1.0 + INT * 0.05;
+}
+
+// 金币
+void Player::addGold(int amount){ gold += amount; }
+bool Player::spendGold(int amount){
+    if(gold >= amount){ gold -= amount; return true; }
+    return false;
 }
 
 // 战斗
-void Player::takeDamage(int damage_amount) {
-    hp -= damage_amount;
-    if (hp < 0) hp = 0;
-    std::cout << name << " 受到了 " << damage_amount
-            << " 点伤害！剩余生命: " << hp << std::endl;
+void Player::takeDamage(int damage_amount){
+    int actual = damage_amount - defense;
+    if(actual < 0) actual = 0;
+    hp -= actual;
+    if(hp < 0) hp = 0;
+    std::cout << name << " 受到 " << actual << " 点伤害，剩余HP: " << hp << "\n";
 }
 
-void Player::attack(Enemy &enemy) {
-    std::cout << name << " 发动攻击！" << std::endl;
-    enemy.takeDamage(damage);
+void Player::attack(Enemy &enemy){
+    int critRoll = Utils::randInt(0,100);
+    int dmg = damage;
+    if(critRoll < hitRate){
+        dmg += hitDamage;
+        std::cout << "暴击！";
+    }
+    std::cout << name << " 攻击敌人造成 " << dmg << " 点伤害\n";
+    enemy.takeDamage(dmg);
+}
+
+int Player::castSpell(Enemy &enemy){
+    if(MP <= 0){
+        std::cout << "MP不足，无法释放法术！\n";
+        return 0;
+    }
+    int dmg = MPDamage;
+    MP--;
+    std::cout << name << " 施放法术，造成 " << dmg << " 点伤害\n";
+    enemy.takeDamage(dmg);
+    return dmg;
 }

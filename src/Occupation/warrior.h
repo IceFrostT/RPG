@@ -2,15 +2,14 @@
 // Created by lspic on 2025/9/17.
 //
 
-// warrior.h
 #ifndef RPG_WARRIOR_H
 #define RPG_WARRIOR_H
 
-#include "../logic/player.h"
+#include "Player.h"
 
 class Warrior : public Player {
 public:
-    Warrior(const std::string& n, int health);
+    Warrior(const std::string& n);
 
     void display() const override;
     void LevelUp() override;

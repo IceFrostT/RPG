@@ -3,32 +3,41 @@
 //
 
 // warrior.cpp
-#include "warrior.h"
+#include "Warrior.h"
 #include <iostream>
+#include "Utils.h"
 
-Warrior::Warrior(const std::string& n, int health)
-    : Player(n, health) {
-    damage = 15; // 战士初始攻击更高
+Warrior::Warrior(const std::string& n) : Player(n, 100) {
+    STR += 5; // 战士初始力量更高
+    DEX += 2;
+    INT += 1;
+    calculateDerivedStats();
 }
 
 void Warrior::display() const {
-    std::cout << "[战士] " << getName()
-              << " | 生命: " << getHP() << "/" << getMaxHP()
-              << " | 等级: " << getLevel()
-              << " | 经验: " << getExp()
-              << " | 攻击力: " << getDamage()
-              << std::endl;
+    std::cout << "[Warrior] " << name << " | Level: " << level
+              << " | HP: " << hp << "/" << maxHP
+              << " | STR: " << STR << " DEX: " << DEX << " INT: " << INT
+              << " | Damage: " << damage << " | Defense: " << defense
+              << " | Gold: " << gold << std::endl;
 }
 
 void Warrior::LevelUp() {
     level++;
-    maxHP += 20;  // 战士升级增加更多血量
-    hp = maxHP;
-    damage += 5;  // 战士攻击力提升快
-    std::cout << getName() << " 升级了！当前等级: " << level << std::endl;
+    STR += 3;  // 战士升级力量增加更多
+    DEX += 1;
+    INT += 1;
+    calculateDerivedStats();
+    std::cout << name << " 升级为 Warrior Level " << level << "！\n";
 }
 
-void Warrior::attack(Enemy& enemy) {
-    std::cout << getName() << " 使用强力剑攻击！" << std::endl;
-    enemy.takeDamage(damage);
+void Warrior::attack(Enemy& enemy){
+    int critRoll = Utils::randInt(0,100);
+    int dmg = damage + STR; // 战士攻击加成力量
+    if(critRoll < hitRate){
+        dmg += hitDamage;
+        std::cout << "暴击！";
+    }
+    std::cout << name << " 用大剑攻击敌人造成 " << dmg << " 点伤害\n";
+    enemy.takeDamage(dmg);
 }
