@@ -18,6 +18,7 @@ protected:
     int exp;          // 当前经验
     int level;        // 等级
     int MP;           // 法力上限
+    int maxMP;
 
     int STR;          // 力量
     int INT;          // 智力
@@ -43,6 +44,7 @@ public:
     int getExp() const;
     int getLevel() const;
     int getMP() const;
+    int getMaxMP() const;
     int getSTR() const;
     int getINT() const;
     int getDEX() const;
@@ -59,7 +61,7 @@ public:
     // 改变属性
     void changeHeal(int heal_amount);
     void gainExp(int exp_amount);
-    virtual void LevelUp();
+    virtual void levelUp();
     void allocatePoints(int strPoints, int intPoints, int dexPoints);
 
     void calculateDerivedStats(); // 根据属性计算HP、伤害、防御等

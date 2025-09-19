@@ -19,7 +19,7 @@ public:
     static bool chance(double prob);
 
     // 等级升级经验需求
-    static int levelUp_amount(int level);
+    static int levelUpAmount(int level);
 };
 
 #endif //RPG_UTILS_H

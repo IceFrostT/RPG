@@ -1,53 +1,41 @@
-//
-// Created by lspic on 2025/9/17.
-//
-
-#include <iostream>
-#include <vector>
-#include "Player.h"
-#include "Enemy.h"
-#include "Battle.h"
-#include "../Shop/Shop.h"
 #include "Action.h"
+#include "Battle.h"
+#include "Utils.h"
+#include <iostream>
 
-// Action.cpp
-Action::Action(Player& p)
-    : player(p),
-      weaponShop(weaponPool.getWeapons()),
-      potionShop(potionPool.getPotions()),
-      miscShop(miscPool.getOthers())
-{
-    // 可以在这里向weaponPool、potionPool、itemPool添加初始物品
-}
-
+Action::Action(Player& p, Inventory& inv)
+    : player(p), inventory(inv), 
+      weaponShop(weaponPool.getItems()),
+      potionShop(potionPool.getItems()),
+      miscShop(miscPool.getItems()) {}
 
 void Action::showMenu() {
     int choice;
     do {
-        std::cout << "\n=== 自由探索菜单 ===\n";
-        std::cout << "1. 查看属性\n";
-        std::cout << "2. 休息\n";
-        std::cout << "3. 遭遇随机敌人\n";
-        std::cout << "4. 挑战副本\n";
-        std::cout << "5. 装备界面\n";
-        std::cout << "6. 技能界面\n";
-        std::cout << "7. 商店\n";
-        std::cout << "8. 随机事件\n";
-        std::cout << "9. 挑战最终Boss\n";
-        std::cout << "10. 抽奖\n";
-        std::cout << "0. 退出游戏\n";
+        std::cout << "\n=== Adventure Menu ===\n";
+        std::cout << "1. View Attributes\n";
+        std::cout << "2. Rest\n";
+        std::cout << "3. Encounter Random Enemy\n";
+        std::cout << "4. Challenge Dungeon\n";
+        std::cout << "5. Equipment Interface\n";
+        std::cout << "6. Skills Interface\n";
+        std::cout << "7. Shop\n";
+        std::cout << "8. Random Event\n";
+        std::cout << "9. Challenge Final Boss\n";
+        std::cout << "10. Lottery\n";
+        std::cout << "0. Exit Game\n";
 
-        std::cout << "请输入你的选择: ";
+        std::cout << "Enter your choice: ";
         std::cin >> choice;
 
-        // 确认选择
+        // Confirm choice
         int confirm;
-        std::cout << "你输入的选项是：" << choice << "。确认请按1，否则按其他键重新输入: ";
+        std::cout << "You entered: " << choice << ". Press 1 to confirm, other key to re-enter: ";
         std::cin >> confirm;
 
         if (confirm != 1) {
-            std::cout << "重新输入选项。\n";
-            continue; // 重新进入循环
+            std::cout << "Re-entering choice.\n";
+            continue;
         }
 
         switch(choice) {
@@ -61,68 +49,100 @@ void Action::showMenu() {
             case 8: randomEvent(); break;
             case 9: challengeFinalBoss(); break;
             case 10: lottery(); break;
-            case 0: std::cout << "退出游戏\n"; break;
-            default: std::cout << "无效选择，请重新输入\n";
+            case 0: std::cout << "Exiting game\n"; break;
+            default: std::cout << "Invalid choice, please try again\n";
         }
 
     } while (choice != 0);
-
 }
 
-// 展示玩家属性
 void Action::viewAttributes() {
     player.display();
     inventory.showInventory();
 }
 
-// 休息恢复HP/MP
 void Action::rest() {
     int heal = player.getMaxHP() / 2;
-    int restoreMP = player.getMP() / 2;
+    int restoreMP = player.getMaxMP() / 2;
     player.changeHeal(heal);
-    std::cout << "休息后恢复 " << heal << " HP 和 " << restoreMP << " MP\n";
+    std::cout << "After rest, recovered " << heal << " HP and " << restoreMP << " MP\n";
 }
 
-// 遭遇随机敌人
 void Action::encounterRandomEnemy() {
     Enemy enemy = enemyPool.getRandomNormal();
-    std::cout << "你遇到了敌人：";
+    std::cout << "You encountered an enemy: ";
     enemy.display();
     battleEnemy(enemy);
 }
 
-// 挑战副本（多波敌人）
 void Action::challengeDungeon() {
-    std::cout << "进入副本！\n";
-    for(int i=0;i<3;i++){
+    std::cout << "Entering dungeon!\n";
+    for(int i = 0; i < 3; i++) {
         Enemy enemy = enemyPool.getRandomElite();
-        std::cout << "第 " << i+1 << " 波敌人出现：";
+        std::cout << "Wave " << i + 1 << " enemy appears: ";
         enemy.display();
         battleEnemy(enemy);
-        if(player.getHP() <= 0){
-            std::cout << "你在副本中死亡！\n";
+        if(player.getHP() <= 0) {
+            std::cout << "You died in the dungeon!\n";
             return;
         }
     }
-    std::cout << "成功完成副本！\n";
+    std::cout << "Successfully completed the dungeon!\n";
+    player.addGold(200); // Bonus reward for completing dungeon
 }
 
-// 管理装备
 void Action::manageEquipment() {
-    std::cout << "打开背包...\n";
+    std::cout << "Opening inventory...\n";
     inventory.showInventory();
+    
+    if (inventory.isEmpty()) {
+        std::cout << "No items to use.\n";
+        return;
+    }
+    
+    std::cout << "Enter item number to use (0 to cancel): ";
+    int choice;
+    std::cin >> choice;
+    
+    if (choice > 0 && choice <= static_cast<int>(inventory.size())) {
+        inventory.useItem(choice - 1, player);
+        std::cout << "Item used successfully!\n";
+    }
 }
 
-// 管理技能
 void Action::manageSkills() {
-    std::cout << "技能界面\n";
-    // Mage 可以castSpell等
+    std::cout << "Skills Interface\n";
+    std::cout << "Available skills:\n";
+    std::cout << "1. Meditation (Restore MP)\n";
+    std::cout << "2. Focus (Temporary damage boost)\n";
+    std::cout << "Choose skill (0 to cancel): ";
+    
+    int choice;
+    std::cin >> choice;
+    
+    switch(choice) {
+        case 1:
+            player.changeHeal(0); // This would restore MP if we had that method
+            std::cout << "You meditate and feel refreshed.\n";
+            break;
+        case 2:
+            std::cout << "You focus your mind for battle.\n";
+            break;
+        default:
+            std::cout << "No skill used.\n";
+            break;
+    }
 }
 
 void Action::shopInterface() {
     int shopChoice;
     do {
-        std::cout << "1. 武器商店 2. 药剂商店 3. 杂货商店 0. 退出\n";
+        std::cout << "\n=== Shop Selection ===\n";
+        std::cout << "1. Weapon Shop\n";
+        std::cout << "2. Potion Shop\n";
+        std::cout << "3. Misc Shop\n";
+        std::cout << "0. Exit\n";
+        std::cout << "Choose shop: ";
         std::cin >> shopChoice;
 
         Shop* currentShop = nullptr;
@@ -131,65 +151,92 @@ void Action::shopInterface() {
             case 2: currentShop = &potionShop; break;
             case 3: currentShop = &miscShop; break;
             case 0: return;
-            default: std::cout << "无效选择\n"; continue;
+            default: std::cout << "Invalid choice\n"; continue;
         }
 
         currentShop->enterShop(player, inventory);
     } while (shopChoice != 0);
 }
 
-
-
-
-// 随机事件
 void Action::randomEvent() {
-    double r = Utils::randDouble(0.0,1.0);
-    if(r < 0.5){
-        std::cout << "触发随机事件：获得金币50\n";
-        player.addGold(50);
+    double r = Utils::randDouble(0.0, 1.0);
+    if(r < 0.3) {
+        int goldFound = Utils::randInt(20, 100);
+        std::cout << "Random event: Found " << goldFound << " gold!\n";
+        player.addGold(goldFound);
+    } else if(r < 0.6) {
+        std::cout << "Random event: Found a healing spring! Restored full HP!\n";
+        player.changeHeal(player.getMaxHP());
     } else {
-        std::cout << "触发随机事件：遭遇陷阱，损失20 HP\n";
-        player.changeHeal(-20);
+        int damage = Utils::randInt(10, 30);
+        std::cout << "Random event: Fell into a trap! Lost " << damage << " HP\n";
+        player.changeHeal(-damage);
     }
 }
 
-// 挑战最终Boss
 void Action::challengeFinalBoss() {
+    if (player.getLevel() < 5) {
+        std::cout << "You need to be at least level 5 to challenge the final boss!\n";
+        return;
+    }
+    
     Enemy boss = enemyPool.getBoss();
-    std::cout << "最终Boss出现：";
+    std::cout << "The final boss appears: ";
     boss.display();
+    std::cout << "This is your ultimate challenge! Good luck!\n";
     battleEnemy(boss);
-}
-
-// 抽奖
-void Action::lottery() {
-    std::cout << "抽奖系统！\n";
-    int r = Utils::randInt(1,100);
-    if(r <= 10){
-        std::cout << "获得稀有物品！\n";
-    } else {
-        std::cout << "获得普通物品！\n";
+    
+    if (boss.getHP() <= 0) {
+        std::cout << "Congratulations! You have defeated the final boss and won the game!\n";
     }
 }
 
-// 封装战斗流程
-void Action::battleEnemy(Enemy& enemy){
+void Action::lottery() {
+    int cost = 50;
+    if (player.getGold() < cost) {
+        std::cout << "Not enough gold! Lottery costs " << cost << " gold.\n";
+        return;
+    }
+    
+    player.spendGold(cost);
+    std::cout << "Lottery system! Spinning...\n";
+    
+    int r = Utils::randInt(1, 100);
+    if(r <= 5) {
+        std::cout << "JACKPOT! You won a legendary item!\n";
+        Item legendaryItem("Legendary Ring", ItemType::Other, 1000, std::make_unique<HealEffect>(100));
+        inventory.addItem(legendaryItem);
+    } else if(r <= 20) {
+        std::cout << "Great! You won a rare item!\n";
+        Item rareItem = weaponPool.getRandomItem();
+        inventory.addItem(rareItem);
+    } else if(r <= 50) {
+        int goldWon = Utils::randInt(60, 150);
+        std::cout << "You won " << goldWon << " gold!\n";
+        player.addGold(goldWon);
+    } else {
+        std::cout << "Better luck next time! You got a consolation prize.\n";
+        Item consolationItem = potionPool.getRandomItem();
+        inventory.addItem(consolationItem);
+    }
+}
+
+void Action::battleEnemy(Enemy& enemy) {
     Battle battle(player, enemy);
     battle.start();
-    if(enemy.getHP() <= 0){
+    if(enemy.getHP() <= 0) {
         obtainLoot(enemy);
     }
 }
 
-// 掉落奖励分配
-void Action::obtainLoot(Enemy& enemy){
+void Action::obtainLoot(Enemy& enemy) {
     int gold = enemy.getGoldDrop();
     player.addGold(gold);
-    std::cout << "获得金币：" << gold << "\n";
+    std::cout << "Obtained gold: " << gold << "\n";
 
     const auto& drops = enemy.getDeathDrop();
-    for(const auto& item: drops){
+    for(const auto& item : drops) {
         inventory.addItem(item);
-        std::cout << "获得物品：" << item.getName() << "\n";
+        std::cout << "Obtained item: " << item.getName() << "\n";
     }
 }

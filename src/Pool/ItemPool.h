@@ -1,28 +1,38 @@
-//
-// Created by lspic on 2025/9/18.
-//
-
-// ItemPool.h
 #ifndef RPG_ITEMPOOL_H
 #define RPG_ITEMPOOL_H
 
-class Item;
 #include <vector>
+#include "Item.h"
 
 class ItemPool {
-private:
-    std::vector<Item> weapons;
-    std::vector<Item> potions;
-    std::vector<Item> others;
-public:
-    void addWeapon(const Item& item);
-    void addPotion(const Item& item);
-    void addOther(const Item& item);
+protected:  // Changed from private to protected
+    std::vector<Item> items;
 
-    const std::vector<Item>& getWeapons() const;
-    const std::vector<Item>& getPotions() const;
-    const std::vector<Item>& getOthers() const;
+public:
+    ItemPool();
+    virtual ~ItemPool() = default;  // Added virtual destructor
+    void addItem(const Item& item);
+    const std::vector<Item>& getItems() const;
+    Item getRandomItem() const;
+    virtual void initializeDefaultItems();  // Made virtual
+};
+
+class WeaponPool : public ItemPool {
+public:
+    WeaponPool();
+    void initializeDefaultItems() override;  // Override the virtual function
+};
+
+class PotionPool : public ItemPool {
+public:
+    PotionPool();
+    void initializeDefaultItems() override;  // Override the virtual function
+};
+
+class MiscPool : public ItemPool {
+public:
+    MiscPool();
+    void initializeDefaultItems() override;  // Override the virtual function
 };
 
 #endif //RPG_ITEMPOOL_H
-

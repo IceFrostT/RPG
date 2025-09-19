@@ -3,9 +3,9 @@
 //
 
 #include "Battle.h"
-#include <iostream>
 #include "Player.h"
 #include "Enemy.h"
+#include <iostream>
 #include <limits>
 
 Battle::Battle(Player& p, Enemy& e) : player(p), enemy(e), turn(1) {}

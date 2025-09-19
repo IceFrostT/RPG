@@ -28,8 +28,7 @@ add_executable(RPG main.cpp
         src/Pool/ItemPool.h
         src/Occupation/Mage.cpp
         src/Occupation/Mage.h
-        src/Occupation/Rogue.cpp
-        src/Occupation/Rogue.h)
+)
 
 target_include_directories(RPG PRIVATE src/logic)
 target_include_directories(RPG PRIVATE src/Occupation)

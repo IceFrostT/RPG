@@ -23,6 +23,6 @@ bool Utils::chance(double prob) {
     std::uniform_real_distribution<> dis(0.0, 1.0);
     return dis(gen) < prob;
 }
-int Utils::levelUp_amount(int level) {
+int Utils::levelUpAmount(int level) {
     return static_cast<int>(100*std::pow(level,2));
 }

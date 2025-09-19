@@ -1,13 +1,8 @@
-//
-// Created by lspic on 2025/9/17.
-//
-
 #ifndef RPG_ITEM_H
 #define RPG_ITEM_H
 
 #include <string>
 #include <memory>
-#include <iostream>
 
 class Player;
 
@@ -23,7 +18,7 @@ public:
 class HealEffect : public Effect {
     int amount;
 public:
-    HealEffect(int amt);
+    explicit HealEffect(int amt);
     void apply(Player& player) override;
     std::unique_ptr<Effect> clone() const override;
 };
@@ -31,7 +26,7 @@ public:
 class AttackBoostEffect : public Effect {
     int boost;
 public:
-    AttackBoostEffect(int b);
+    explicit AttackBoostEffect(int b);
     void apply(Player& player) override;
     std::unique_ptr<Effect> clone() const override;
 };
@@ -42,11 +37,13 @@ private:
     ItemType type;
     int price;
     std::unique_ptr<Effect> effect;
-public:
-    Item(const std::string& n, ItemType t, int p, std::unique_ptr<Effect> e);
 
+public:
+    Item(const std::string& n, ItemType t, int p, std::unique_ptr<Effect> e = nullptr);
     Item(const Item& other);
     Item& operator=(const Item& other);
+    Item(Item&& other) noexcept = default;
+    Item& operator=(Item&& other) noexcept = default;
 
     const std::string& getName() const;
     int getPrice() const;

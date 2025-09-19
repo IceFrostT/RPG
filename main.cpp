@@ -1,49 +1,99 @@
 #include <iostream>
 #include "Player.h"
 #include "Warrior.h"
+#include "Mage.h"
+#include "Inventory.h"
 #include "Action.h"
-#include "EnemyPool.h"
-#include "ItemPool.h"
 
-int main() {
-    std::cout << "欢迎来到 RPG 游戏！\n";
+void characterSelection(std::unique_ptr<Player>& player) {
+    std::cout << "=== Character Creation ===\n";
+    std::cout << "Choose your class:\n";
+    std::cout << "1. Warrior (High HP and Strength)\n";
+    std::cout << "2. Mage (High MP and Intelligence)\n";
+    std::cout << "3. Basic Adventurer (Balanced stats)\n";
 
-    // 1. 创建玩家
-    std::string playerName;
-    std::cout << "请输入玩家名字: ";
-    std::cin >> playerName;
-
-    // 选择职业（示例）
-    std::cout << "选择职业: 1. 战士 2. 法师 3. 游侠\n";
     int choice;
+    std::string name;
+
+    std::cout << "Enter choice: ";
     std::cin >> choice;
 
-    Player* player = nullptr;
+    std::cout << "Enter your character name: ";
+    std::cin >> name;
+
     switch(choice) {
         case 1:
-            player = new Warrior(playerName);
+            player = std::make_unique<Warrior>(name);
+            std::cout << "Created Warrior: " << name << "\n";
             break;
-            // 你可以添加 Mage、Ranger 等职业
+        case 2:
+            player = std::make_unique<Mage>(name);
+            std::cout << "Created Mage: " << name << "\n";
+            break;
         default:
-            player = new Warrior(playerName);
+            player = std::make_unique<Player>(name, 100);
+            std::cout << "Created Adventurer: " << name << "\n";
             break;
     }
 
-    // 2. 初始化 Action 系统
-    Action action(*player);
+    player->display();
+}
 
-    // 3. 游戏主循环
-    bool running = true;
-    while (running) {
-        action.showMenu();
-        std::cout << "是否继续游戏？(1=继续,0=退出): ";
-        int cont;
-        std::cin >> cont;
-        if (cont == 0) running = false;
-    }
+int main() {
+    std::cout << "Welcome to the RPG Adventure Game!\n";
 
-    std::cout << "感谢游玩！\n";
+    std::unique_ptr<Player> player;
+    characterSelection(player);
 
-    delete player;
+    Inventory inventory;
+
+    // Give player some starting items
+    inventory.addItem(Item("Starter Potion", ItemType::Potion, 25, std::make_unique<HealEffect>(20)));
+    inventory.addItem(Item("Basic Sword", ItemType::Weapon, 75, std::make_unique<AttackBoostEffect>(3)));
+
+    std::cout << "\nYou start with some basic equipment!\n";
+    inventory.showInventory();
+
+    Action gameAction(*player, inventory);
+    gameAction.showMenu();
+
+    std::cout << "\nThanks for playing! Final character status:\n";
+    player->display();
+
     return 0;
 }
+
+//==================== Compilation Instructions ====================
+/*
+To compile this project, save each section as separate files with the appropriate extensions (.h/.cpp).
+
+File structure:
+- Utils.h / Utils.cpp
+- Item.h / Item.cpp
+- Player.h / Player.cpp
+- Enemy.h / Enemy.cpp
+- Warrior.h / Warrior.cpp
+- Mage.h / Mage.cpp
+- Inventory.h / Inventory.cpp
+- ItemPool.h / ItemPool.cpp
+- EnemyPool.h / EnemyPool.cpp
+- Shop.h / Shop.cpp
+- Battle.h / Battle.cpp
+- Action.h / Action.cpp
+- main.cpp
+
+Compile with:
+g++ -std=c++14 *.cpp -o rpg_game
+
+Or using a makefile:
+CXX = g++
+CXXFLAGS = -std=c++14 -Wall -Wextra
+TARGET = rpg_game
+SOURCES = $(wildcard *.cpp)
+
+$(TARGET): $(SOURCES)
+    $(CXX) $(CXXFLAGS) -o $(TARGET) $(SOURCES)
+
+clean:
+    rm -f $(TARGET)
+*/

@@ -1,24 +1,44 @@
-//
-// Created by lspic on 2025/9/17.
-//
 #include "EnemyPool.h"
 #include "Utils.h"
+#include <memory>
 
 EnemyPool::EnemyPool() {
-    normalEnemies.emplace_back("Goblin",50,5,2,10,std::vector<Item*>{});
-    eliteEnemies.emplace_back("Orc",100,15,5,30,std::vector<Item>{});
-    bossEnemies.emplace_back("Dragon",300,40,10,100,std::vector<Item>{});
+    initializeEnemies();
+}
+
+void EnemyPool::initializeEnemies() {
+    // Normal enemies
+    normalEnemies.emplace_back("Goblin", 50, 8, 2, 20);
+    normalEnemies.emplace_back("Orc", 70, 12, 3, 30);
+    normalEnemies.emplace_back("Wolf", 40, 10, 1, 15);
+    
+    // Elite enemies
+    std::vector<Item> eliteDrops;
+    eliteDrops.emplace_back("Magic Gem", ItemType::Material, 100, std::make_unique<HealEffect>(10));
+    
+    eliteEnemies.emplace_back("Orc Champion", 120, 18, 5, 80, eliteDrops);
+    eliteEnemies.emplace_back("Dark Wizard", 100, 25, 3, 90, eliteDrops);
+    eliteEnemies.emplace_back("Stone Golem", 200, 15, 8, 100, eliteDrops);
+    
+    // Boss
+    std::vector<Item> bossDrops;
+    bossDrops.emplace_back("Legendary Weapon", ItemType::Weapon, 500, std::make_unique<AttackBoostEffect>(20));
+    bosses.emplace_back("Dragon Lord", 500, 35, 10, 500, bossDrops);
 }
 
 Enemy EnemyPool::getRandomNormal() const {
-    int idx = Utils::randInt(0,(int)normalEnemies.size()-1);
-    return normalEnemies[idx];
+    if (normalEnemies.empty()) return Enemy();
+    int index = Utils::randInt(0, static_cast<int>(normalEnemies.size()) - 1);
+    return normalEnemies[index];
 }
+
 Enemy EnemyPool::getRandomElite() const {
-    int idx = Utils::randInt(0,(int)eliteEnemies.size()-1);
-    return eliteEnemies[idx];
+    if (eliteEnemies.empty()) return Enemy();
+    int index = Utils::randInt(0, static_cast<int>(eliteEnemies.size()) - 1);
+    return eliteEnemies[index];
 }
-Enemy EnemyPool::getBoss(int index) const {
-    if(index>=0 && index<(int)bossEnemies.size()) return bossEnemies[index];
-    return bossEnemies[0];
+
+Enemy EnemyPool::getBoss() const {
+    if (bosses.empty()) return Enemy();
+    return bosses[0];
 }

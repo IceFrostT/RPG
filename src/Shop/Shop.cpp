@@ -1,25 +1,25 @@
 #include "Shop.h"
-#include "Item.h"
 #include "Player.h"
-#include "ItemPool.h"
 #include "Inventory.h"
-#include <cstdlib>
+#include "Utils.h"
+#include <iostream>
 
 void Shop::showItems() const {
-    std::cout << "\n=== 商店物品 ===\n";
+    std::cout << "\n=== Shop Items ===\n";
     for (size_t i = 0; i < items.size(); ++i) {
         std::cout << i + 1 << ". " << items[i].getName()
-                  << " | 价格: " << items[i].getPrice() << "\n";
+                  << " | Price: " << items[i].getPrice() << "\n";
     }
-    std::cout << "0. 返回\n";
+    std::cout << "0. Return\n";
 }
 
 void Shop::initItemsFromPool(const std::vector<Item>& pool, int count) {
     items.clear();
-    int n = pool.size();
+    int n = static_cast<int>(pool.size());
     if (n == 0) return;
     for (int i = 0; i < count; ++i) {
-        items.push_back(pool[rand() % n]);
+        int randomIndex = Utils::randInt(0, n - 1);
+        items.push_back(pool[randomIndex]);
     }
 }
 
@@ -27,7 +27,7 @@ void Shop::enterShop(Player& player, Inventory& inventory) {
     int choice;
     do {
         showItems();
-        std::cout << "选择购买编号，0返回: ";
+        std::cout << "Choose item number to buy (0 to return): ";
         std::cin >> choice;
 
         if (choice == 0) break;
@@ -37,30 +37,29 @@ void Shop::enterShop(Player& player, Inventory& inventory) {
 
 void Shop::buyItem(Player& player, Inventory& inventory, int choice) {
     if (choice < 1 || choice > static_cast<int>(items.size())) {
-        std::cout << "无效选择\n";
+        std::cout << "Invalid choice\n";
         return;
     }
 
-    Item& item = items[choice - 1];
+    const Item& item = items[choice - 1];
     if (player.getGold() < item.getPrice()) {
-        std::cout << "金币不足，无法购买\n";
+        std::cout << "Not enough gold to buy this item\n";
         return;
     }
 
     player.spendGold(item.getPrice());
     inventory.addItem(item);
-    std::cout << "购买成功: " << item.getName() << "\n";
+    std::cout << "Successfully purchased: " << item.getName() << "\n";
 }
 
-// ---------------- 具体商店 ----------------
-Army::Army(const std::vector<Item>& pool) {
-    initItemsFromPool(pool, 5); // 默认生成5件武器
+WeaponShop::WeaponShop(const std::vector<Item>& pool) {
+    initItemsFromPool(pool, 5);
 }
 
-Poison::Poison(const std::vector<Item>& pool) {
-    initItemsFromPool(pool, 5); // 默认生成5件药水
+PotionShop::PotionShop(const std::vector<Item>& pool) {
+    initItemsFromPool(pool, 5);
 }
 
-Other::Other(const std::vector<Item>& pool) {
-    initItemsFromPool(pool, 5); // 默认生成5件杂货
+MiscShop::MiscShop(const std::vector<Item>& pool) {
+    initItemsFromPool(pool, 5);
 }

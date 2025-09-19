@@ -1,45 +1,33 @@
-//
-// Created by lspic on 2025/9/17.
-//
-
 #ifndef RPG_ACTION_H
 #define RPG_ACTION_H
 
-// 前向声明
-class Player;
-class Enemy;
-class Battle;
-class Army;
-class Poison;
-class Other;
-class Inventory;
-class EnemyPool;
-class ItemPool;
+#include "Player.h"
+#include "Enemy.h"
+#include "Inventory.h"
+#include "ItemPool.h"
+#include "EnemyPool.h"
+#include "Shop.h"
 
 class Action {
 private:
     Player& player;
     Inventory& inventory;
-    EnemyPool& enemyPool;
-
-    ItemPool& weaponPool; // 武器池
-    ItemPool& potionPool; // 药剂池
-    ItemPool& miscPool;   // 杂货池
-
-    // 三个商店对象
-    Army& weaponShop;
-    Poison& potionShop;
-    Other& miscShop;
-
-
-
+    EnemyPool enemyPool;
+    
+    WeaponPool weaponPool;
+    PotionPool potionPool;
+    MiscPool miscPool;
+    
+    WeaponShop weaponShop;
+    PotionShop potionShop;
+    MiscShop miscShop;
 
 public:
-    Action(Player& p);
-
-    void showMenu();            // 游戏主菜单
-
-    // 游戏核心功能
+    Action(Player& p, Inventory& inv);
+    
+    void showMenu();
+    
+    // Core game functions
     void viewAttributes();
     void rest();
     void encounterRandomEnemy();
@@ -52,8 +40,8 @@ public:
     void lottery();
 
 private:
-    void battleEnemy(Enemy& enemy); // 封装战斗流程
-    void obtainLoot(Enemy& enemy);  // 战斗奖励分配
+    void battleEnemy(Enemy& enemy);
+    void obtainLoot(Enemy& enemy);
 };
 
 #endif //RPG_ACTION_H
