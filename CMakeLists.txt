@@ -4,16 +4,16 @@ project(RPG)
 set(CMAKE_CXX_STANDARD 14)
 
 add_executable(RPG main.cpp
-        src/logic/Player.cpp
-        src/logic/Player.h
+        src/Player/Player.cpp
+        src/Player/Player.h
         src/logic/Battle.cpp
         src/logic/Battle.h
-        src/logic/Enemy.cpp
-        src/logic/Enemy.h
+        src/Enemy/Enemy.cpp
+        src/Enemy/Enemy.h
         src/logic/Utils.cpp
         src/logic/Utils.h
-        src/Occupation/warrior.cpp
-        src/Occupation/warrior.h
+        src/Player/warrior.cpp
+        src/Player/warrior.h
         src/logic/Action.cpp
         src/logic/Action.h
         src/Shop/Shop.cpp
@@ -26,11 +26,17 @@ add_executable(RPG main.cpp
         src/Shop/Inventory.h
         src/Pool/ItemPool.cpp
         src/Pool/ItemPool.h
-        src/Occupation/Mage.cpp
-        src/Occupation/Mage.h
+        src/Player/Mage.cpp
+        src/Player/Mage.h
+        src/Enemy/Skill.cpp
+        src/Enemy/Skill.h
+        src/Pool/SkillPool.cpp
+        src/Pool/SkillPool.h
 )
 
 target_include_directories(RPG PRIVATE src/logic)
-target_include_directories(RPG PRIVATE src/Occupation)
+target_include_directories(RPG PRIVATE src/Player)
 target_include_directories(RPG PRIVATE src/Pool)
 target_include_directories(RPG PRIVATE src/Shop)
+target_include_directories(RPG PRIVATE src/Enemy)
+

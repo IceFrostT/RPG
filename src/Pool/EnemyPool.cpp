@@ -1,44 +1,56 @@
 #include "EnemyPool.h"
 #include "Utils.h"
-#include <memory>
+#include <cstdlib>
+#include <ctime>
+
+// 技能头文件
+#include "Skill.h"
+#include "SkillPool.h"
 
 EnemyPool::EnemyPool() {
+    std::srand(static_cast<unsigned>(std::time(nullptr)));
     initializeEnemies();
 }
 
 void EnemyPool::initializeEnemies() {
-    // Normal enemies
-    normalEnemies.emplace_back("Goblin", 50, 8, 2, 20);
-    normalEnemies.emplace_back("Orc", 70, 12, 3, 30);
+    // 普通怪
+    normalEnemies.emplace_back(
+        "史莱姆", 30, 5, 1, 10, std::vector<Item>{},
+        std::move(SkillPool::getSlimeSkill())
+    );
+
+    normalEnemies.emplace_back(
+        "哥布林", 40, 8, 2, 15, std::vector<Item>{},
+        std::move(SkillPool::getGoblinSkill())
+    );
+
     normalEnemies.emplace_back("Wolf", 40, 10, 1, 15);
-    
-    // Elite enemies
+
+    // 稀有敌人
     std::vector<Item> eliteDrops;
-    eliteDrops.emplace_back("Magic Gem", ItemType::Material, 100, std::make_unique<HealEffect>(10));
-    
-    eliteEnemies.emplace_back("Orc Champion", 120, 18, 5, 80, eliteDrops);
+    eliteDrops.emplace_back("史莱姆核心", ItemType::Material, 100, nullptr);
+
+    eliteEnemies.emplace_back("兽人精英", 120, 18, 5, 80, eliteDrops, std::make_unique<HeavyStrike>());
     eliteEnemies.emplace_back("Dark Wizard", 100, 25, 3, 90, eliteDrops);
     eliteEnemies.emplace_back("Stone Golem", 200, 15, 8, 100, eliteDrops);
-    
-    // Boss
+
+    // 大boss
     std::vector<Item> bossDrops;
-    bossDrops.emplace_back("Legendary Weapon", ItemType::Weapon, 500, std::make_unique<AttackBoostEffect>(20));
-    bosses.emplace_back("Dragon Lord", 500, 35, 10, 500, bossDrops);
+    bossDrops.emplace_back("Legendary Weapon", ItemType::Weapon, 500, nullptr);
+
+    bosses.emplace_back("Dragon Lord", 500, 35, 10, 500, bossDrops, std::make_unique<HeavyStrike>());
 }
 
 Enemy EnemyPool::getRandomNormal() const {
-    if (normalEnemies.empty()) return Enemy();
-    int index = Utils::randInt(0, static_cast<int>(normalEnemies.size()) - 1);
-    return normalEnemies[index];
+    int idx = std::rand() % normalEnemies.size();
+    return normalEnemies[idx];
 }
 
 Enemy EnemyPool::getRandomElite() const {
-    if (eliteEnemies.empty()) return Enemy();
-    int index = Utils::randInt(0, static_cast<int>(eliteEnemies.size()) - 1);
-    return eliteEnemies[index];
+    int idx = std::rand() % eliteEnemies.size();
+    return eliteEnemies[idx];
 }
 
 Enemy EnemyPool::getBoss() const {
-    if (bosses.empty()) return Enemy();
     return bosses[0];
 }

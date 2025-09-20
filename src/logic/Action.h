@@ -1,8 +1,8 @@
 #ifndef RPG_ACTION_H
 #define RPG_ACTION_H
 
-#include "Player.h"
-#include "Enemy.h"
+#include "../Player/Player.h"
+#include "../Enemy/Enemy.h"
 #include "Inventory.h"
 #include "ItemPool.h"
 #include "EnemyPool.h"

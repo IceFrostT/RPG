@@ -1,5 +1,5 @@
 #include "Shop.h"
-#include "Player.h"
+#include "../Player/Player.h"
 #include "Inventory.h"
 #include "Utils.h"
 #include <iostream>

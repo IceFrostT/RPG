@@ -24,5 +24,5 @@ bool Utils::chance(double prob) {
     return dis(gen) < prob;
 }
 int Utils::levelUpAmount(int level) {
-    return static_cast<int>(100*std::pow(level,2));
+    return static_cast<int>(100*std::pow(level,2)+150);
 }

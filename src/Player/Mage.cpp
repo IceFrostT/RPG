@@ -1,5 +1,5 @@
 #include "Mage.h"
-#include "Enemy.h"
+#include "../Enemy/Enemy.h"
 #include "Utils.h"
 #include <iostream>
 
@@ -11,7 +11,7 @@ Mage::Mage(const std::string& n) : Player(n, 80) {
 }
 
 void Mage::display() const {
-    std::cout << "[Mage] " << name << " | Level: " << level
+    std::cout << "[法师] " << name << " | Level: " << level
               << " | HP: " << hp << "/" << maxHP
               << " | MP: " << MP << "/" << maxMP
               << " | STR: " << STR << " DEX: " << DEX << " INT: " << INT
@@ -30,7 +30,7 @@ void Mage::levelUp() {
 
 int Mage::castSpell(Enemy& enemy) {
     if (MP <= 0) {
-        std::cout << "Not enough MP to cast spell!\n";
+        std::cout << "法力值不足！\n";
         return 0;
     }
     

@@ -20,4 +20,4 @@ private:
     void initializeEnemies();
 };
 
-#endif //RPG_ENEMYPOOL_H
+#endif // RPG_ENEMYPOOL_H

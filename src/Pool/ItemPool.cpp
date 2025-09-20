@@ -32,7 +32,7 @@ WeaponPool::WeaponPool() {
 
 void WeaponPool::initializeDefaultItems() {
     items.clear();  // Now accessible because items is protected
-    addItem(Item("Iron Sword", ItemType::Weapon, 100, std::make_unique<AttackBoostEffect>(5)));
+    addItem(Item("铁剑", ItemType::Weapon, 100, std::make_unique<AttackBoostEffect>(5)));
     addItem(Item("Steel Sword", ItemType::Weapon, 200, std::make_unique<AttackBoostEffect>(10)));
     addItem(Item("Magic Staff", ItemType::Weapon, 150, std::make_unique<AttackBoostEffect>(7)));
     addItem(Item("Battle Axe", ItemType::Weapon, 180, std::make_unique<AttackBoostEffect>(12)));
@@ -45,7 +45,7 @@ PotionPool::PotionPool() {
 
 void PotionPool::initializeDefaultItems() {
     items.clear();  // Now accessible because items is protected
-    addItem(Item("Health Potion", ItemType::Potion, 50, std::make_unique<HealEffect>(30)));
+    addItem(Item("治疗药水", ItemType::Potion, 50, std::make_unique<HealEffect>(30)));
     addItem(Item("Greater Health Potion", ItemType::Potion, 100, std::make_unique<HealEffect>(60)));
     addItem(Item("Super Health Potion", ItemType::Potion, 150, std::make_unique<HealEffect>(100)));
     addItem(Item("Mana Potion", ItemType::Potion, 40, std::make_unique<HealEffect>(20)));
@@ -58,8 +58,8 @@ MiscPool::MiscPool() {
 
 void MiscPool::initializeDefaultItems() {
     items.clear();  // Now accessible because items is protected
-    addItem(Item("Lucky Coin", ItemType::Other, 25));
-    addItem(Item("Ancient Scroll", ItemType::Material, 75));
+    addItem(Item("幸运硬币", ItemType::Other, 25));
+    addItem(Item("上古卷轴", ItemType::Material, 75));
     addItem(Item("Gem Stone", ItemType::Material, 120));
     addItem(Item("Magic Crystal", ItemType::Material, 200));
     addItem(Item("Rope", ItemType::Other, 15));

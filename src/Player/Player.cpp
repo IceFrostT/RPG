@@ -1,11 +1,11 @@
 #include "Player.h"
-#include "Enemy.h"
-#include "Utils.h"
+#include "../Enemy/Enemy.h"
+#include "../logic/Utils.h"
 #include <iostream>
 
 Player::Player(const std::string& n, int health)
     : name(n), hp(health), maxHP(health), damage(5), exp(0), level(1),
-      MP(10), maxMP(10), STR(5), INT(5), DEX(5), expEff(1.0), defense(2),
+      MP(10), maxMP(10), STR(15), INT(15), DEX(15), expEff(1.0), defense(2),
       hitRate(5), hitDamage(10), MPDamage(5), gold(100) {
     calculateDerivedStats();
 }
@@ -31,14 +31,14 @@ int Player::getGold() const { return gold; }
 
 void Player::display() const {
     std::cout << "=== " << name << " ===\n";
-    std::cout << "HP: " << hp << "/" << maxHP << " | MP: " << MP << "/" << maxMP << "\n";
-    std::cout << "Level: " << level << " | Exp: " << exp << "\n";
-    std::cout << "STR: " << STR << " | INT: " << INT << " | DEX: " << DEX << "\n";
-    std::cout << "Damage: " << damage << " | Defense: " << defense
-              << " | CritRate: " << hitRate << "%"
-              << " | CritDamage: " << hitDamage
-              << " | MPDamage: " << MPDamage << "\n";
-    std::cout << "Gold: " << gold << "\n";
+    std::cout << "血量: " << hp << "/" << maxHP << " | 法力值: " << MP << "/" << maxMP << "\n";
+    std::cout << "等级: " << level << " | 经验: " << exp << "\n";
+    std::cout << "力量: " << STR << " | 法力: " << INT << " | 敏捷: " << DEX << "\n";
+    std::cout << "伤害: " << damage << " | 防御: " << defense
+              << " | 暴击率: " << hitRate << "%"
+              << " | 暴击伤害: " << hitDamage
+              << " | 法伤: " << MPDamage << "\n";
+    std::cout << "金币: " << gold << "\n";
 }
 
 void Player::changeHeal(int heal_amount) {
@@ -56,17 +56,17 @@ void Player::gainExp(int exp_amount) {
         levelUp();
         required = Utils::levelUpAmount(level);
     }
-    std::cout << name << " gained " << actualExp << " experience (after bonus)\n";
+    std::cout << name << " 获得 " << actualExp << " 经验\n";
 }
 
 void Player::levelUp() {
     level++;
-    int points = 3;
-    STR += 1;
-    INT += 1;
-    DEX += 1;
-    std::cout << name << " leveled up to Level " << level
-              << ", gained " << points << " attribute points\n";
+    int points = 15;
+    STR += 5;
+    INT += 5;
+    DEX += 5;
+    std::cout << name << " 升级到 " << level
+              << "级, 获得共 " << points << "属性点\n";
     calculateDerivedStats();
 }
 
@@ -78,16 +78,16 @@ void Player::allocatePoints(int strPoints, int intPoints, int dexPoints) {
 }
 
 void Player::calculateDerivedStats() {
-    maxHP = 50 + STR * 10;
+    maxHP = STR * 1;
     if (hp > maxHP) hp = maxHP;
-    damage = 5 + STR * 2;
-    defense = 2 + DEX;
-    hitRate = 5 + DEX / 2;
-    hitDamage = 10 + STR / 2;
-    maxMP = 10 + INT * 5;
+    damage = STR * 0.5;
+    defense = DEX * 0.2;
+    hitRate = DEX * 0.5;
+    hitDamage = DEX * 1;
+    maxMP = 10 + INT;
     if (MP > maxMP) MP = maxMP;
     MPDamage = 5 + INT;
-    expEff = 1.0 + INT * 0.05;
+    expEff = 1.0 + INT * 0.1;
 }
 
 void Player::addGold(int amount) { gold += amount; }
@@ -105,7 +105,7 @@ void Player::takeDamage(int damage_amount) {
     if (actual < 0) actual = 0;
     hp -= actual;
     if (hp < 0) hp = 0;
-    std::cout << name << " takes " << actual << " damage, remaining HP: " << hp << "\n";
+    std::cout << name << " 受到 " << actual << " 伤害，剩余血量: " << hp << "\n";
 }
 
 void Player::attack(Enemy& enemy) {
@@ -113,20 +113,20 @@ void Player::attack(Enemy& enemy) {
     int dmg = damage;
     if (critRoll < hitRate) {
         dmg += hitDamage;
-        std::cout << "Critical hit! ";
+        std::cout << "暴击! ";
     }
-    std::cout << name << " attacks enemy for " << dmg << " damage\n";
+    std::cout << name << " 造成 " << dmg << " 伤害\n";
     enemy.takeDamage(dmg);
 }
 
 int Player::castSpell(Enemy& enemy) {
     if (MP <= 0) {
-        std::cout << "Not enough MP to cast spell!\n";
+        std::cout << "蓝量不足!\n";
         return 0;
     }
     int dmg = MPDamage;
     MP--;
-    std::cout << name << " casts spell for " << dmg << " damage\n";
+    std::cout << name << " 法术造成 " << dmg << " 伤害\n";
     enemy.takeDamage(dmg);
     return dmg;
 }
