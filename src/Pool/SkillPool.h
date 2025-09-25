@@ -12,6 +12,7 @@ class SkillPool {
 public:
     static std::unique_ptr<Skill> getGoblinSkill();
     static std::unique_ptr<Skill> getSlimeSkill();
+    static std::unique_ptr<Skill> getWolfSkill();
 };
 
 #endif // RPG_SKILLPOOL_H

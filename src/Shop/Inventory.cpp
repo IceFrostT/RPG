@@ -17,14 +17,14 @@ bool Inventory::isEmpty() const {
 }
 
 void Inventory::showInventory() const {
-    std::cout << "=== Inventory ===\n";
+    std::cout << "=== 装备 ===\n";
     if (items.empty()) {
-        std::cout << "No items in inventory.\n";
+        std::cout << "装备栏空了.\n";
         return;
     }
     for (size_t i = 0; i < items.size(); ++i) {
         std::cout << i + 1 << ". " << items[i].getName()
-                  << " | Price: " << items[i].getPrice() << "\n";
+                  << " | 价格: " << items[i].getPrice() << "\n";
     }
 }
 

@@ -3,7 +3,7 @@
 #include <iostream>
 #include <limits>
 #include <algorithm>
-
+#include "Inventory.h"
 
 Battle::Battle(Player& p, std::vector<std::unique_ptr<Enemy>> initialEnemies)
     : player(p), enemies(std::move(initialEnemies)), turn(1) {}
@@ -12,6 +12,8 @@ Battle::Battle(Player& p, Enemy& e)
     : player(p), turn(1) {
     enemies.push_back(std::make_unique<Enemy>(e));
 }
+
+int defeatedCount = 0;
 
 bool Battle::isOver() const {
     if (player.getHP() <= 0) return true;
@@ -39,7 +41,7 @@ void Battle::start() {
         std::cout << "玩家阵亡，战斗失败！" << std::endl;
     } else {
         std::cout << "所有敌人被击败，战斗胜利！" << std::endl;
-        player.gainExp(200 * enemies.size()); // 奖励经验可按敌人数量计算
+        player.gainExp(200 * defeatedCount);  // ✅ 经验基于击杀数量
     }
 }
 
@@ -67,10 +69,18 @@ void Battle::playerTurn() {
         std::cout << "选择攻击目标编号: ";
         int targetIndex;
         std::cin >> targetIndex;
-        if (targetIndex < 1 || targetIndex > enemies.size()) targetIndex = 1;
+        if (targetIndex < 1 || targetIndex > (int)enemies.size()) targetIndex = 1;
+
         player.attack(*enemies[targetIndex-1]);
         if (enemies[targetIndex-1]->isDead()) {
             std::cout << enemies[targetIndex-1]->getName() << " 被击败！\n";
+
+            // ✅ 当场掉落物品
+            for (auto& item : enemies[targetIndex-1]->getDeathDrop()) {
+                player.getInventory().addItem(item);
+                std::cout << "掉落了 " << item.getName() << "！\n";
+            }
+            defeatedCount++;
         }
     } else if (choice == 2) {
         player.changeHeal(20);
@@ -78,7 +88,20 @@ void Battle::playerTurn() {
     } else {
         std::cout << "输入无效，默认攻击第一个敌人！" << std::endl;
         player.attack(*enemies[0]);
+        if (enemies[0]->isDead()) {
+            std::cout << enemies[0]->getName() << " 被击败！\n";
+            for (auto& item : enemies[0]->getDeathDrop()) {
+                player.getInventory().addItem(item);
+                std::cout << "掉落了 " << item.getName() << "！\n";
+            }
+            defeatedCount++;
+        }
     }
+
+    // ✅ 攻击回合结束后清理死亡敌人
+    enemies.erase(std::remove_if(enemies.begin(), enemies.end(),
+        [](const std::unique_ptr<Enemy>& e){ return e->isDead(); }),
+        enemies.end());
 }
 
 void Battle::enemyTurn() {
@@ -94,9 +117,8 @@ void Battle::enemyTurn() {
         std::cout << "玩家剩余 HP: " << player.getHP() << "\n";
     }
 
-    // 移除死亡敌人
+    // ✅ 敌人回合结束后清理死亡敌人（以防技能自杀等情况）
     enemies.erase(std::remove_if(enemies.begin(), enemies.end(),
         [](const std::unique_ptr<Enemy>& e){ return e->isDead(); }),
         enemies.end());
 }
-

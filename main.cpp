@@ -1,21 +1,20 @@
 #include <iostream>
-#include "src/Player/Player.h"
+#include <memory>
+#include <windows.h>
+
+#include "Player.h"
 #include "Warrior.h"
 #include "Mage.h"
+#include "Item.h"
 #include "Inventory.h"
 #include "Action.h"
-#include <windows.h>
 
 void characterSelection(std::unique_ptr<Player>& player) {
     std::cout << "=== 创建角色 ===\n";
-    std::cout << "选择你的职业:\n";
-    std::cout << "1. 战士 \n";
-    std::cout << "2. 魔法师\n";
-    std::cout << "3. 冒险者\n";
+    std::cout << "选择职业:\n1. 战士\n2. 魔法师\n3. 冒险者\n";
 
     int choice;
     std::string name;
-
     std::cout << "输入选项: ";
     std::cin >> choice;
 
@@ -25,15 +24,15 @@ void characterSelection(std::unique_ptr<Player>& player) {
     switch(choice) {
         case 1:
             player = std::make_unique<Warrior>(name);
-            std::cout << "创建英勇的战士: " << name << "\n";
+            std::cout << "创建战士: " << name << "\n";
             break;
         case 2:
             player = std::make_unique<Mage>(name);
-            std::cout << "创建邪恶的巫师: " << name << "\n";
+            std::cout << "创建魔法师: " << name << "\n";
             break;
         default:
             player = std::make_unique<Player>(name, 100);
-            std::cout << "创建无辜的冒险者: " << name << "\n";
+            std::cout << "创建冒险者: " << name << "\n";
             break;
     }
 
@@ -41,63 +40,32 @@ void characterSelection(std::unique_ptr<Player>& player) {
 }
 
 int main() {
-    SetConsoleOutputCP(CP_UTF8);   // 设置输出为 UTF-8
-    SetConsoleCP(CP_UTF8);         // 设置输入为 UTF-8（可选）
+    // 设置 UTF-8 控制台
+    SetConsoleOutputCP(CP_UTF8);
+    SetConsoleCP(CP_UTF8);
 
     std::cout << "欢迎来到冰霜冒险世界！\n";
 
     std::unique_ptr<Player> player;
     characterSelection(player);
 
-    Inventory inventory;
-
-    // Give player some starting items
-    inventory.addItem(Item("治疗药水", ItemType::Potion, 25, std::make_unique<HealEffect>(20)));
-    inventory.addItem(Item("短剑（未实装）", ItemType::Weapon, 75, std::make_unique<AttackBoostEffect>(3)));
+    // 给玩家初始物品，直接加到玩家的背包
+    player->getInventory().addItem(Item("治疗药水", ItemType::Potion, 25, std::make_unique<HealEffect>(20), false));
+    player->getInventory().addItem(Item("短剑", ItemType::Weapon, 75, std::make_unique<AttackBoostEffect>(3), false));
 
     std::cout << "\n你获得了一些基础物资!\n";
-    inventory.showInventory();
+    player->getInventory().showInventory();
 
-    Action gameAction(*player, inventory);
+    // 提升伤害方便测试
+    player->changeDamage(10000);
+
+    // 传入玩家背包
+    Action gameAction(*player, player->getInventory());
     gameAction.showMenu();
 
-    std::cout << "\n感谢游玩！~你最后的属性是：\n";
+    std::cout << "\n游戏结束，你的最终状态：\n";
     player->display();
+    player->getInventory().showInventory();
 
     return 0;
 }
-
-//==================== Compilation Instructions ====================
-/*
-To compile this project, save each section as separate files with the appropriate extensions (.h/.cpp).
-
-File structure:
-- Utils.h / Utils.cpp
-- Item.h / Item.cpp
-- Player.h / Player.cpp
-- Enemy.h / Enemy.cpp
-- Warrior.h / Warrior.cpp
-- Mage.h / Mage.cpp
-- Inventory.h / Inventory.cpp
-- ItemPool.h / ItemPool.cpp
-- EnemyPool.h / EnemyPool.cpp
-- Shop.h / Shop.cpp
-- Battle.h / Battle.cpp
-- Action.h / Action.cpp
-- main.cpp
-
-Compile with:
-g++ -std=c++14 *.cpp -o rpg_game
-
-Or using a makefile:
-CXX = g++
-CXXFLAGS = -std=c++14 -Wall -Wextra
-TARGET = rpg_game
-SOURCES = $(wildcard *.cpp)
-
-$(TARGET): $(SOURCES)
-    $(CXX) $(CXXFLAGS) -o $(TARGET) $(SOURCES)
-
-clean:
-    rm -f $(TARGET)
-*/

@@ -1,12 +1,14 @@
 #include "Player.h"
 #include "../Enemy/Enemy.h"
 #include "../logic/Utils.h"
+#include "../relic/Relic.h"
+
 #include <iostream>
 
 Player::Player(const std::string& n, int health)
-    : name(n), hp(health), maxHP(health), damage(5), exp(0), level(1),
-      MP(10), maxMP(10), STR(15), INT(15), DEX(15), expEff(1.0), defense(2),
-      hitRate(5), hitDamage(10), MPDamage(5), gold(100) {
+    : name(n), hp(health), maxHP(health), damage(0), baseDamage(0), bonusDamage(0),
+      exp(0), level(1), MP(10), maxMP(10), STR(15), INT(15), DEX(15), expEff(1.0),
+      defense(2), hitRate(5), hitDamage(10), MPDamage(5), gold(100) {
     calculateDerivedStats();
 }
 
@@ -15,6 +17,8 @@ std::string Player::getName() const { return name; }
 int Player::getHP() const { return hp; }
 int Player::getMaxHP() const { return maxHP; }
 int Player::getDamage() const { return damage; }
+int Player::getBaseDamage() const { return baseDamage; }
+int Player::getBonusDamage() const { return bonusDamage; }
 int Player::getExp() const { return exp; }
 int Player::getLevel() const { return level; }
 int Player::getMP() const { return MP; }
@@ -39,12 +43,18 @@ void Player::display() const {
               << " | 暴击伤害: " << hitDamage
               << " | 法伤: " << MPDamage << "\n";
     std::cout << "金币: " << gold << "\n";
+    std::cout << "持有遗物: " << relics.size() << " 个\n";
 }
 
 void Player::changeHeal(int heal_amount) {
     hp += heal_amount;
     if (hp > maxHP) hp = maxHP;
     if (hp < 0) hp = 0;
+}
+
+void Player::changeDamage(int delta) {
+    bonusDamage += delta;
+    damage = baseDamage + bonusDamage;
 }
 
 void Player::gainExp(int exp_amount) {
@@ -66,7 +76,7 @@ void Player::levelUp() {
     INT += 5;
     DEX += 5;
     std::cout << name << " 升级到 " << level
-              << "级, 获得共 " << points << "属性点\n";
+              << "级, 获得共 " << points << " 属性点\n";
     calculateDerivedStats();
 }
 
@@ -80,7 +90,7 @@ void Player::allocatePoints(int strPoints, int intPoints, int dexPoints) {
 void Player::calculateDerivedStats() {
     maxHP = STR * 1;
     if (hp > maxHP) hp = maxHP;
-    damage = STR * 0.5;
+    baseDamage = STR * 0.5;
     defense = DEX * 0.2;
     hitRate = DEX * 0.5;
     hitDamage = DEX * 1;
@@ -88,6 +98,7 @@ void Player::calculateDerivedStats() {
     if (MP > maxMP) MP = maxMP;
     MPDamage = 5 + INT;
     expEff = 1.0 + INT * 0.1;
+    damage = baseDamage + bonusDamage;
 }
 
 void Player::addGold(int amount) { gold += amount; }
@@ -111,12 +122,20 @@ void Player::takeDamage(int damage_amount) {
 void Player::attack(Enemy& enemy) {
     int critRoll = Utils::randInt(0, 100);
     int dmg = damage;
+    for (auto& relic : relics) {
+        relic->onAttack(*this, enemy, dmg);
+    }
     if (critRoll < hitRate) {
         dmg += hitDamage;
         std::cout << "暴击! ";
     }
     std::cout << name << " 造成 " << dmg << " 伤害\n";
     enemy.takeDamage(dmg);
+
+    // 遗物效果：吸血等
+    for (auto& relic : relics) {
+        relic->onDamageDealt(*this, enemy, dmg);
+    }
 }
 
 int Player::castSpell(Enemy& enemy) {
@@ -129,4 +148,18 @@ int Player::castSpell(Enemy& enemy) {
     std::cout << name << " 法术造成 " << dmg << " 伤害\n";
     enemy.takeDamage(dmg);
     return dmg;
+}
+
+// 遗物相关
+void Player::addRelic(std::unique_ptr<Relic> relic) {
+    relic->onAcquire(*this); // 立即触发被动加成
+    relics.push_back(std::move(relic));
+}
+
+Inventory& Player::getInventory() {
+    return inventory;
+}
+
+const Inventory& Player::getInventory() const {
+    return inventory;
 }

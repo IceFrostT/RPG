@@ -33,10 +33,10 @@ WeaponPool::WeaponPool() {
 void WeaponPool::initializeDefaultItems() {
     items.clear();  // Now accessible because items is protected
     addItem(Item("铁剑", ItemType::Weapon, 100, std::make_unique<AttackBoostEffect>(5)));
-    addItem(Item("Steel Sword", ItemType::Weapon, 200, std::make_unique<AttackBoostEffect>(10)));
-    addItem(Item("Magic Staff", ItemType::Weapon, 150, std::make_unique<AttackBoostEffect>(7)));
-    addItem(Item("Battle Axe", ItemType::Weapon, 180, std::make_unique<AttackBoostEffect>(12)));
-    addItem(Item("Enchanted Dagger", ItemType::Weapon, 120, std::make_unique<AttackBoostEffect>(6)));
+    addItem(Item("大剑", ItemType::Weapon, 200, std::make_unique<AttackBoostEffect>(10)));
+    addItem(Item("魔法剑", ItemType::Weapon, 150, std::make_unique<AttackBoostEffect>(7)));
+    addItem(Item("大斧", ItemType::Weapon, 180, std::make_unique<AttackBoostEffect>(12)));
+    addItem(Item("小斧", ItemType::Weapon, 120, std::make_unique<AttackBoostEffect>(6)));
 }
 
 PotionPool::PotionPool() {
@@ -46,10 +46,10 @@ PotionPool::PotionPool() {
 void PotionPool::initializeDefaultItems() {
     items.clear();  // Now accessible because items is protected
     addItem(Item("治疗药水", ItemType::Potion, 50, std::make_unique<HealEffect>(30)));
-    addItem(Item("Greater Health Potion", ItemType::Potion, 100, std::make_unique<HealEffect>(60)));
-    addItem(Item("Super Health Potion", ItemType::Potion, 150, std::make_unique<HealEffect>(100)));
-    addItem(Item("Mana Potion", ItemType::Potion, 40, std::make_unique<HealEffect>(20)));
-    addItem(Item("Stamina Potion", ItemType::Potion, 35, std::make_unique<HealEffect>(25)));
+    addItem(Item("强效治疗药水", ItemType::Potion, 100, std::make_unique<HealEffect>(60)));
+    addItem(Item("超级治疗药水", ItemType::Potion, 150, std::make_unique<HealEffect>(100)));
+    addItem(Item("小药水", ItemType::Potion, 40, std::make_unique<HealEffect>(20)));
+    addItem(Item("中等药水", ItemType::Potion, 45, std::make_unique<HealEffect>(25)));
 }
 
 MiscPool::MiscPool() {
@@ -59,7 +59,7 @@ MiscPool::MiscPool() {
 void MiscPool::initializeDefaultItems() {
     items.clear();  // Now accessible because items is protected
     addItem(Item("幸运硬币", ItemType::Other, 25));
-    addItem(Item("上古卷轴", ItemType::Material, 75));
+    addItem(Item("上古卷轴", ItemType::Material, 75,nullptr,true));
     addItem(Item("Gem Stone", ItemType::Material, 120));
     addItem(Item("Magic Crystal", ItemType::Material, 200));
     addItem(Item("Rope", ItemType::Other, 15));

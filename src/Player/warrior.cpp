@@ -30,10 +30,17 @@ void Warrior::levelUp() {
 void Warrior::attack(Enemy& enemy) {
     int critRoll = Utils::randInt(0, 100);
     int dmg = damage;
+    for (auto& relic : relics) {
+        relic->onAttack(*this, enemy, dmg);
+    }
     if (critRoll < hitRate) {
         dmg += hitDamage;
-        std::cout << "暴击！ ";
+        std::cout << "暴击! ";
     }
     std::cout << name << " 造成 " << dmg << " 伤害\n";
     enemy.takeDamage(dmg);
+    // 遗物效果：吸血等
+    for (auto& relic : relics) {
+        relic->onDamageDealt(*this, enemy, dmg);
+    }
 }

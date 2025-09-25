@@ -32,6 +32,11 @@ add_executable(RPG main.cpp
         src/Enemy/Skill.h
         src/Pool/SkillPool.cpp
         src/Pool/SkillPool.h
+        main_test.cpp
+        src/Relic/Relic.cpp
+        src/Relic/Relic.h
+        src/Pool/RelicPool.cpp
+        src/Pool/RelicPool.h
 )
 
 target_include_directories(RPG PRIVATE src/logic)
@@ -39,4 +44,5 @@ target_include_directories(RPG PRIVATE src/Player)
 target_include_directories(RPG PRIVATE src/Pool)
 target_include_directories(RPG PRIVATE src/Shop)
 target_include_directories(RPG PRIVATE src/Enemy)
+target_include_directories(RPG PRIVATE src/Relic)
 

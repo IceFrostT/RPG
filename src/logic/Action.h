@@ -7,6 +7,7 @@
 #include "ItemPool.h"
 #include "EnemyPool.h"
 #include "Shop.h"
+#include "RelicPool.h"
 
 class Action {
 private:
@@ -22,6 +23,8 @@ private:
     PotionShop potionShop;
     MiscShop miscShop;
 
+    RelicPool relicPool;
+
 public:
     Action(Player& p, Inventory& inv);
     
@@ -33,7 +36,8 @@ public:
     void encounterRandomEnemy();
     void challengeDungeon();
     void manageEquipment();
-    void manageSkills();
+    // void manageSkills();
+    void manageRelicExchange(Player& player, Inventory& inventory,const RelicPool& relicPool);// 遗物兑换(暂时关闭技能）
     void shopInterface();
     void randomEvent();
     void challengeFinalBoss();

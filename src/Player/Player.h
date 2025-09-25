@@ -6,15 +6,21 @@
 #define RPG_PLAYER_H
 
 #include <string>
+#include <vector>
+#include <memory>
 
 class Enemy;
+#include "Relic.h"
+#include "Inventory.h"
 
 class Player {
 protected:
     std::string name; // 角色名
     int hp;           // 当前血量
     int maxHP;        // 最大血量
-    int damage;       // 基础伤害
+    int damage;       // 总伤害
+    int baseDamage;   // 升级改变的基础伤害
+    int bonusDamage;  // 其他改变增加的伤害
     int exp;          // 当前经验
     int level;        // 等级
     int MP;           // 法力上限
@@ -31,6 +37,8 @@ protected:
     int MPDamage;     // 法术伤害
 
     int gold;         // 持有金币
+    std::vector<std::unique_ptr<Relic>> relics; // 遗物
+    Inventory inventory;
 
 public:
     Player(const std::string &n, int health);
@@ -41,6 +49,8 @@ public:
     int getHP() const;
     int getMaxHP() const;
     int getDamage() const;
+    int getBaseDamage() const;
+    int getBonusDamage() const;
     int getExp() const;
     int getLevel() const;
     int getMP() const;
@@ -60,6 +70,7 @@ public:
 
     // 改变属性
     void changeHeal(int heal_amount);
+    void changeDamage(int damage_amount);
     void gainExp(int exp_amount);
     virtual void levelUp();
     void allocatePoints(int strPoints, int intPoints, int dexPoints);
@@ -73,6 +84,13 @@ public:
     void takeDamage(int damage_amount);
     virtual void attack(Enemy &enemy);
     virtual int castSpell(Enemy &enemy); // 法术攻击
+
+    // 遗物
+    void addRelic(std::unique_ptr<Relic> relic);   //添加遗物时，直接生效的遗物
+
+    // 背包
+    Inventory& getInventory();             // 可修改
+    const Inventory& getInventory() const; // 只读
 };
 
 #endif //RPG_PLAYER_H

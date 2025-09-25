@@ -21,6 +21,7 @@ public:
     int findItemByName(const std::string& name) const;
     size_t size() const;
     const Item& getItem(int index) const;
+
 };
 
 #endif //RPG_INVENTORY_H

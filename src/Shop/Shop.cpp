@@ -5,12 +5,12 @@
 #include <iostream>
 
 void Shop::showItems() const {
-    std::cout << "\n=== Shop Items ===\n";
+    std::cout << "\n=== 商店列表 ===\n";
     for (size_t i = 0; i < items.size(); ++i) {
         std::cout << i + 1 << ". " << items[i].getName()
-                  << " | Price: " << items[i].getPrice() << "\n";
+                  << " | 价格: " << items[i].getPrice() << "\n";
     }
-    std::cout << "0. Return\n";
+    std::cout << "0. 返回\n";
 }
 
 void Shop::initItemsFromPool(const std::vector<Item>& pool, int count) {
@@ -27,7 +27,7 @@ void Shop::enterShop(Player& player, Inventory& inventory) {
     int choice;
     do {
         showItems();
-        std::cout << "Choose item number to buy (0 to return): ";
+        std::cout << "选择物品以购买 (0 以返回): ";
         std::cin >> choice;
 
         if (choice == 0) break;
@@ -37,19 +37,19 @@ void Shop::enterShop(Player& player, Inventory& inventory) {
 
 void Shop::buyItem(Player& player, Inventory& inventory, int choice) {
     if (choice < 1 || choice > static_cast<int>(items.size())) {
-        std::cout << "Invalid choice\n";
+        std::cout << "无效选项\n";
         return;
     }
 
     const Item& item = items[choice - 1];
     if (player.getGold() < item.getPrice()) {
-        std::cout << "Not enough gold to buy this item\n";
+        std::cout << "金币储量不足\n";
         return;
     }
 
     player.spendGold(item.getPrice());
     inventory.addItem(item);
-    std::cout << "Successfully purchased: " << item.getName() << "\n";
+    std::cout << "成功购买: " << item.getName() << "\n";
 }
 
 WeaponShop::WeaponShop(const std::vector<Item>& pool) {

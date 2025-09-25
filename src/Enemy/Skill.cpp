@@ -47,3 +47,23 @@ std::unique_ptr<Enemy> Split::use(Player& target) {
 std::unique_ptr<Skill> Split::clone() const {
     return std::make_unique<Split>(*this);
 }
+
+//==================== 爪击 ====================
+Wolf::Wolf()
+    : Skill("爪击","具有多段伤害",0.3){}
+
+std::unique_ptr<Enemy> Wolf::use(Player& target) {
+    std::cout << "敌人使用了【" << name << "】："
+              << description << std::endl;
+    std::cout<<"第一段"<<std::endl;
+    target.takeDamage(8);
+    std::cout<<"第二段"<<std::endl;
+    target.takeDamage(8);
+    std::cout<<"第三段"<<std::endl;
+    target.takeDamage(8);
+    return nullptr;
+}
+
+std::unique_ptr<Skill> Wolf::clone() const {
+    return std::make_unique<Wolf>(*this);
+}

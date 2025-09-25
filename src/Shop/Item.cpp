@@ -11,22 +11,26 @@ std::unique_ptr<Effect> HealEffect::clone() const {
     return std::make_unique<HealEffect>(*this);
 }
 
+// AttackBoostEffect
 AttackBoostEffect::AttackBoostEffect(int b) : boost(b) {}
 
 void AttackBoostEffect::apply(Player& player) {
-    // Temporary boost implementation could be added here
+    player.changeDamage(boost);
 }
 
 std::unique_ptr<Effect> AttackBoostEffect::clone() const {
     return std::make_unique<AttackBoostEffect>(*this);
 }
 
-Item::Item(const std::string& n, ItemType t, int p, std::unique_ptr<Effect> e)
-    : name(n), type(t), price(p), effect(std::move(e)) {}
+// Item
+Item::Item(const std::string& n, ItemType t, int p, std::unique_ptr<Effect> e, bool exchange)
+    : name(n), type(t), price(p), effect(std::move(e)), canExchangeRelic(exchange) {}
 
 Item::Item(const Item& other)
     : name(other.name), type(other.type), price(other.price),
-      effect(other.effect ? other.effect->clone() : nullptr) {}
+      effect(other.effect ? other.effect->clone() : nullptr),
+      canExchangeRelic(other.canExchangeRelic)
+{}
 
 Item& Item::operator=(const Item& other) {
     if (this != &other) {
@@ -34,6 +38,7 @@ Item& Item::operator=(const Item& other) {
         type = other.type;
         price = other.price;
         effect = other.effect ? other.effect->clone() : nullptr;
+        canExchangeRelic = other.canExchangeRelic;
     }
     return *this;
 }
@@ -41,6 +46,7 @@ Item& Item::operator=(const Item& other) {
 const std::string& Item::getName() const { return name; }
 int Item::getPrice() const { return price; }
 ItemType Item::getType() const { return type; }
+bool Item::canExchange() const { return canExchangeRelic; }
 
 void Item::use(Player& player) {
     if (effect) {

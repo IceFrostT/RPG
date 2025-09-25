@@ -11,3 +11,7 @@ std::unique_ptr<Skill> SkillPool::getGoblinSkill() {
 std::unique_ptr<Skill> SkillPool::getSlimeSkill() {
     return std::make_unique<Split>();
 }
+
+std::unique_ptr<Skill> SkillPool::getWolfSkill() {
+    return std::make_unique<Wolf>();
+}

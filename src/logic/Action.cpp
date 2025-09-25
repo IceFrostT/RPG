@@ -2,6 +2,8 @@
 #include "Battle.h"
 #include "Utils.h"
 #include <iostream>
+#include "Relic.h"
+#include <algorithm>
 
 Action::Action(Player& p, Inventory& inv)
     : player(p), inventory(inv), 
@@ -18,7 +20,7 @@ void Action::showMenu() {
         std::cout << "3. 遭遇随机敌人\n";
         std::cout << "4. 挑战副本\n";
         std::cout << "5. 装备\n";
-        std::cout << "6. 技能\n";
+        std::cout << "6. 遗物\n";
         std::cout << "7. 商店\n";
         std::cout << "8. 随机事件\n";
         std::cout << "9. 挑战最终BOSS\n";
@@ -44,7 +46,7 @@ void Action::showMenu() {
             case 3: encounterRandomEnemy(); break;
             case 4: challengeDungeon(); break;
             case 5: manageEquipment(); break;
-            case 6: manageSkills(); break;
+            case 6: manageRelicExchange(player,inventory,relicPool); break;
             case 7: shopInterface(); break;
             case 8: randomEvent(); break;
             case 9: challengeFinalBoss(); break;
@@ -110,7 +112,7 @@ void Action::manageEquipment() {
     }
 }
 
-void Action::manageSkills() {
+/*void Action::manageSkills() {
     std::cout << "技能列表\n";
     std::cout << "当前技能:\n";
     std::cout << "1. 聚气凝神\n";
@@ -133,6 +135,71 @@ void Action::manageSkills() {
             break;
     }
 }
+*/
+
+void Action::manageRelicExchange(Player& player, Inventory& inventory,const RelicPool& relicPool) {
+    // 查找可兑换卷轴
+    int scrollIndex = -1;
+    for (size_t i = 0; i < inventory.size(); ++i) {
+        const Item& it = inventory.getItem(i);
+        if (it.canExchange()) {  // 使用 bool 标记判断
+            scrollIndex = static_cast<int>(i);
+            break;
+        }
+    }
+
+    if (scrollIndex == -1) {
+        std::cout << "你没有可用的卷轴，无法兑换遗物。\n";
+        return;
+    }
+
+    // 从遗物池随机抽取三件不同的遗物
+    std::vector<std::unique_ptr<Relic>> options;
+    int poolSize = static_cast<int>(relicPool.size());
+    if (poolSize == 0) {
+        std::cout << "遗物池为空，无法兑换。\n";
+        return;
+    }
+
+    std::vector<int> indices;
+    while (indices.size() < 3 && indices.size() < poolSize) {
+        int idx = Utils::randInt(0, poolSize - 1);
+        if (std::find(indices.begin(), indices.end(), idx) == indices.end()) {
+            indices.push_back(idx);
+        }
+    }
+
+    for (int idx : indices) {
+        options.push_back(relicPool.getRelicAt(idx)->clone());
+    }
+
+    // 显示遗物选项
+    std::cout << "请选择你要兑换的遗物:\n";
+    for (size_t i = 0; i < options.size(); ++i) {
+        std::cout << i + 1 << ". " << options[i]->getName() << ": "
+                  << options[i]->getDescription() << "\n";
+    }
+
+    int choice = 0;
+    while (true) {
+        std::cout << "输入数字选择 (0放弃): ";
+        std::cin >> choice;
+        if (choice >= 0 && choice <= static_cast<int>(options.size())) break;
+    }
+
+    if (choice == 0) {
+        std::cout << "你放弃了兑换。\n";
+        return;
+    }
+
+    // 玩家获得遗物
+    player.addRelic(std::move(options[choice - 1]));
+    // 成功兑换后才消耗卷轴
+    inventory.removeItem(scrollIndex);
+
+    std::cout << "你成功兑换了遗物!\n";
+}
+
 
 void Action::shopInterface() {
     int shopChoice;

@@ -47,4 +47,13 @@ public:
     std::unique_ptr<Enemy> use(Player& target) override;
     std::unique_ptr<Skill> clone() const override;
 };
+
+//==================== 爪击 ====================
+class Wolf : public Skill {
+    public:
+    Wolf();
+    std::unique_ptr<Enemy> use(Player& target) override;
+    std::unique_ptr<Skill> clone() const override;
+};
+
 #endif // RPG_SKILL_H
