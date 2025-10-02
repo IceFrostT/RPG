@@ -5,6 +5,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/) and this 
 
 ---
 
+## [0.3.0] - 20250-10-03
+### 
+敌人AI存在bug，回合开始回车存在bug，游戏逻辑存在bug
+
 ## [0.1.2] - 2025-09-19
 ### Added
 - 新增职业系统扩展：
