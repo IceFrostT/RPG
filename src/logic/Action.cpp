@@ -4,9 +4,12 @@
 #include <iostream>
 #include "Relic.h"
 #include <algorithm>
+#include "Texas.h"
+#include <thread>
+#include <chrono>
 
 Action::Action(Player& p, Inventory& inv)
-    : player(p), inventory(inv), 
+    : player(p), inventory(inv),
       weaponShop(weaponPool.getItems()),
       potionShop(potionPool.getItems()),
       miscShop(miscPool.getItems()) {}
@@ -25,6 +28,7 @@ void Action::showMenu() {
         std::cout << "8. 随机事件\n";
         std::cout << "9. 挑战最终BOSS\n";
         std::cout << "10. 超级大抽奖\n";
+        std::cout << "11. 小游戏\n";
         std::cout << "0.退出游戏\n";
 
         std::cout << "输入选项: ";
@@ -51,6 +55,7 @@ void Action::showMenu() {
             case 8: randomEvent(); break;
             case 9: challengeFinalBoss(); break;
             case 10: lottery(); break;
+            case 11: smallGame(); break;
             case 0: std::cout << "已退出\n"; break;
             default: std::cout << "错误输入，请重试\n";
         }
@@ -96,16 +101,16 @@ void Action::challengeDungeon() {
 void Action::manageEquipment() {
     std::cout << "打开背包...\n";
     inventory.showInventory();
-    
+
     if (inventory.isEmpty()) {
         std::cout << "你没有物品可以使用\n";
         return;
     }
-    
+
     std::cout << "输入序号已使用物品(输入0取消): ";
     int choice;
     std::cin >> choice;
-    
+
     if (choice > 0 && choice <= static_cast<int>(inventory.size())) {
         inventory.useItem(choice - 1, player);
         std::cout << "使用成功!\n";
@@ -118,10 +123,10 @@ void Action::manageEquipment() {
     std::cout << "1. 聚气凝神\n";
     std::cout << "2. 恶魔形态\n";
     std::cout << "请选择技能（按0放弃）: ";
-    
+
     int choice;
     std::cin >> choice;
-    
+
     switch(choice) {
         case 1:
             player.changeHeal(0); // This would restore MP if we had that method
@@ -246,13 +251,13 @@ void Action::challengeFinalBoss() {
         std::cout << "你需要至少五级才能挑战boss!\n";
         return;
     }
-    
+
     Enemy boss = enemyPool.getBoss();
     std::cout << "boss出现了: ";
     boss.display();
     std::cout << "这是一场货真价实的斗士对决，祝你好运!\n";
     battleEnemy(boss);
-    
+
     if (boss.getHP() <= 0) {
         std::cout << "恭喜你!你完成了最终挑战\n";
     }
@@ -264,10 +269,10 @@ void Action::lottery() {
         std::cout << "金币储量不足! 抽奖需要 " << cost << " 钱.\n";
         return;
     }
-    
+
     player.spendGold(cost);
     std::cout << "抽奖中...\n";
-    
+
     int r = Utils::randInt(1, 100);
     if(r <= 5) {
         std::cout << "恭喜!你获得了传说级的物品\n";
@@ -306,4 +311,111 @@ void Action::obtainLoot(Enemy& enemy) {
         inventory.addItem(item);
         std::cout << "获得物品: " << item.getName() << "\n";
     }
+}
+
+void Action::smallGame() {
+    Game g(6);
+
+    // 设置日志输出
+    g.setLogger([](const std::string &s){
+        std::cout << "[LOG] " << s << std::endl;
+    });
+
+    // 存储当前游戏状态
+    GameStateSnapshot currentState;
+
+    // 状态变化回调
+    g.onStateChange = [&](const GameStateSnapshot& s){
+        currentState = s;
+
+        // 清屏（跨平台）
+        #ifdef _WIN32
+            system("cls");
+        #else
+            system("clear");
+        #endif
+
+        // 打印游戏界面
+        printGameUI(s);
+    };
+
+    // 添加玩家
+    int aliceId = g.addPlayer("Alice", 1000, false);
+    int bobId = g.addPlayer("BotBob", 1000, true);
+
+    std::cout << "\n========== 欢迎来到德州扑克 ==========\n" << std::endl;
+    std::cout << "玩家: Alice (你)" << std::endl;
+    std::cout << "对手: BotBob (AI)" << std::endl;
+    std::cout << "\n按回车键开始游戏...";
+
+    std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
+    std::cin.get();
+
+    // 开始第一手牌
+    g.startHand();
+    std::this_thread::sleep_for(std::chrono::milliseconds(500));
+
+    // 游戏主循环
+    bool gameRunning = true;
+    while (gameRunning) {
+        currentState = g.getStateSnapshot();
+
+        // 推进游戏
+        if (currentState.awaitingAction) {
+            int currentSeat = currentState.currentPlayerSeat;
+
+            if (currentSeat >= 0 && currentSeat < (int)currentState.playerNames.size()) {
+                // 当前玩家
+                std::string currentPlayer = currentState.playerNames[currentSeat];
+                bool isAI = (currentPlayer == "BotBob");
+
+                if (isAI) {
+                    // AI自动行动
+                    std::cout << "\n🤖 BotBob 思考中..." << std::endl;
+                    std::this_thread::sleep_for(std::chrono::milliseconds(1500));
+                    g.advanceToNextAction();
+                } else {
+                    // 人类玩家输入 - 显示完整状态
+                    printDetailedGameState(currentState, currentSeat);
+                    Action_2 action = getUserAction(currentState, currentSeat);
+                    g.submitAction(aliceId, action);
+                }
+            }
+        } else {
+            // 等待状态变化或手牌结束
+            std::this_thread::sleep_for(std::chrono::milliseconds(100));
+
+            // 检查是否需要开始新一手牌
+            if (!currentState.awaitingAction) {
+                std::cout << "\n━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━" << std::endl;
+                std::cout << "按回车键继续下一手牌，或输入 'q' 退出: ";
+                std::string input;
+                std::getline(std::cin, input);
+
+                if (input == "q" || input == "Q") {
+                    gameRunning = false;
+                    break;
+                }
+
+                // 检查玩家筹码
+                bool canContinue = false;
+                for (size_t i = 0; i < currentState.stacks.size(); ++i) {
+                    if (currentState.stacks[i] > 0) {
+                        canContinue = true;
+                    }
+                }
+
+                if (!canContinue) {
+                    std::cout << "\n游戏结束！所有玩家筹码不足。" << std::endl;
+                    gameRunning = false;
+                    break;
+                }
+
+                g.startHand();
+                std::this_thread::sleep_for(std::chrono::milliseconds(500));
+            }
+        }
+    }
+
+    std::cout << "\n========== 感谢游戏！ ==========\n" << std::endl;
 }

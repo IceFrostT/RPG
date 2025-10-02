@@ -51,13 +51,11 @@ int main() {
 
     // 给玩家初始物品，直接加到玩家的背包
     player->getInventory().addItem(Item("治疗药水", ItemType::Potion, 25, std::make_unique<HealEffect>(20), false));
-    player->getInventory().addItem(Item("短剑", ItemType::Weapon, 75, std::make_unique<AttackBoostEffect>(3), false));
+    player->getInventory().addItem(Item("智慧之刃", ItemType::Weapon, 75, std::make_unique<AttackBoostEffect>(5), false));
+    player->getInventory().addItem(Item("三相之力",ItemType::Weapon,0,std::make_unique<addSIDEffect>(10,5,5),false));
 
     std::cout << "\n你获得了一些基础物资!\n";
     player->getInventory().showInventory();
-
-    // 提升伤害方便测试
-    player->changeDamage(10000);
 
     // 传入玩家背包
     Action gameAction(*player, player->getInventory());

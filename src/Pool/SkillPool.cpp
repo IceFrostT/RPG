@@ -15,3 +15,8 @@ std::unique_ptr<Skill> SkillPool::getSlimeSkill() {
 std::unique_ptr<Skill> SkillPool::getWolfSkill() {
     return std::make_unique<Wolf>();
 }
+
+std::unique_ptr<Skill> SkillPool::getBossSkill() {
+    return std::make_unique<GOGOGO>();
+}
+

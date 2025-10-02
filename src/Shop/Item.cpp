@@ -1,6 +1,7 @@
 #include "Item.h"
 #include "../Player/Player.h"
 
+// HealEffect
 HealEffect::HealEffect(int amt) : amount(amt) {}
 
 void HealEffect::apply(Player& player) {
@@ -21,6 +22,18 @@ void AttackBoostEffect::apply(Player& player) {
 std::unique_ptr<Effect> AttackBoostEffect::clone() const {
     return std::make_unique<AttackBoostEffect>(*this);
 }
+
+// AddSIDEffect
+addSIDEffect::addSIDEffect(int s_amount,int i_amount,int d_amount) : STR_amount(s_amount), INT_amount(i_amount), DEX_amount(d_amount) {}
+
+void addSIDEffect::apply(Player& player) {
+    player.allocatePoints(STR_amount,INT_amount, DEX_amount);
+}
+
+std::unique_ptr<Effect> addSIDEffect::clone() const {
+    return std::make_unique<addSIDEffect>(*this);
+}
+
 
 // Item
 Item::Item(const std::string& n, ItemType t, int p, std::unique_ptr<Effect> e, bool exchange)

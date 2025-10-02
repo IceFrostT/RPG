@@ -10,8 +10,10 @@ enum class ItemType { Weapon, Armor, Potion, Material, Other };
 
 class Effect {
 public:
-    virtual void apply(Player& player) = 0;
+    virtual void apply(Player &player) = 0;
+
     virtual std::unique_ptr<Effect> clone() const = 0;
+
     virtual ~Effect() = default;
 };
 
@@ -24,42 +26,60 @@ private:
     bool canExchangeRelic;
 
 public:
-    Item(const std::string& n, ItemType t, int p, std::unique_ptr<Effect> e = nullptr, bool exchange = false);
-    Item(const Item& other);
-    Item& operator=(const Item& other);
-    Item(Item&& other) noexcept = default;
-    Item& operator=(Item&& other) noexcept = default;
+    Item(const std::string &n, ItemType t, int p, std::unique_ptr<Effect> e = nullptr, bool exchange = false);
+
+    Item(const Item &other);
+
+    Item &operator=(const Item &other);
+
+    Item(Item &&other) noexcept = default;
+
+    Item &operator=(Item &&other) noexcept = default;
 
 
+    const std::string &getName() const;
 
-    const std::string& getName() const;
     int getPrice() const;
+
     ItemType getType() const;
+
     bool canExchange() const;
-    void use(Player& player);
+
+    void use(Player &player);
 };
 
 class HealEffect : public Effect {
     int amount;
+
 public:
     explicit HealEffect(int amt);
-    void apply(Player& player) override;
+
+    void apply(Player &player) override;
+
     std::unique_ptr<Effect> clone() const override;
 };
 
 class AttackBoostEffect : public Effect {
     int boost;
+
 public:
     explicit AttackBoostEffect(int b);
-    void apply(Player& player) override;
+
+    void apply(Player &player) override;
+
     std::unique_ptr<Effect> clone() const override;
 };
 
-class xixueEffect : public Effect {
-    int xixue;
-    public:
-    explicit xixueEffect(int x);
-    void apply(Player& player) override;
+class addSIDEffect : public Effect {
+    int STR_amount;
+    int INT_amount;
+    int DEX_amount;
+
+public:
+    explicit addSIDEffect(int i_amount, int d_amount, int s_amount);
+
+    void apply(Player &player) override;
+
     std::unique_ptr<Effect> clone() const override;
 };
 

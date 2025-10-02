@@ -67,3 +67,16 @@ std::unique_ptr<Enemy> Wolf::use(Player& target) {
 std::unique_ptr<Skill> Wolf::clone() const {
     return std::make_unique<Wolf>(*this);
 }
+//==================== 野蛮冲撞 ====================
+GOGOGO::GOGOGO()
+    : Skill("野蛮冲撞","够够够，出发咯！",0.5){}
+
+std::unique_ptr<Enemy> GOGOGO::use(Player& target) {
+    std::cout << "敌人使用了【" << name << "】："
+              << description << std::endl;
+    target.takeDamage(100);
+    return nullptr;
+}
+std::unique_ptr<Skill> GOGOGO::clone() const {
+    return std::make_unique<GOGOGO>(*this);
+}

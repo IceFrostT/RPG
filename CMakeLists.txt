@@ -37,7 +37,15 @@ add_executable(RPG main.cpp
         src/Relic/Relic.h
         src/Pool/RelicPool.cpp
         src/Pool/RelicPool.h
+        src/Game/Texas.cpp
+        src/Game/Texas.h
 )
+
+
+if(MSVC)
+    add_compile_options(/utf-8)
+endif()
+
 
 target_include_directories(RPG PRIVATE src/logic)
 target_include_directories(RPG PRIVATE src/Player)
@@ -45,4 +53,5 @@ target_include_directories(RPG PRIVATE src/Pool)
 target_include_directories(RPG PRIVATE src/Shop)
 target_include_directories(RPG PRIVATE src/Enemy)
 target_include_directories(RPG PRIVATE src/Relic)
+target_include_directories(RPG PRIVATE src/Game)
 

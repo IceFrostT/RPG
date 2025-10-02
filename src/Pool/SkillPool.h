@@ -13,6 +13,7 @@ public:
     static std::unique_ptr<Skill> getGoblinSkill();
     static std::unique_ptr<Skill> getSlimeSkill();
     static std::unique_ptr<Skill> getWolfSkill();
+    static std::unique_ptr<Skill> getBossSkill();
 };
 
 #endif // RPG_SKILLPOOL_H

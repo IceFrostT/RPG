@@ -42,6 +42,7 @@ public:
     void randomEvent();
     void challengeFinalBoss();
     void lottery();
+    void smallGame();
 
 private:
     void battleEnemy(Enemy& enemy);

@@ -45,9 +45,9 @@ void EnemyPool::initializeEnemies() {
 
     // 大boss
     std::vector<Item> bossDrops;
-    bossDrops.emplace_back("Legendary Weapon", ItemType::Weapon, 500, nullptr);
+    bossDrops.emplace_back("传说之剑", ItemType::Weapon, 500, std::make_unique<AttackBoostEffect>(10000));
 
-    bosses.emplace_back("Dragon Lord", 500, 35, 10, 500, bossDrops, std::move(SkillPool::getGoblinSkill()));
+    bosses.emplace_back("Dragon Lord", 500, 35, 10, 500, bossDrops, std::move(SkillPool::getBossSkill()));
 }
 
 Enemy EnemyPool::getRandomNormal() const {
