@@ -25,16 +25,16 @@ void Action::showMenu() {
         std::cout << "5. 装备\n";
         std::cout << "6. 遗物\n";
         std::cout << "7. 商店\n";
-        std::cout << "8. 随机事件\n";
+        //std::cout << "8. 随机事件\n";
         std::cout << "9. 挑战最终BOSS\n";
-        std::cout << "10. 超级大抽奖\n";
-        std::cout << "11. 小游戏\n";
+        //std::cout << "10. 超级大抽奖\n";
+        //std::cout << "11. 小游戏\n";
         std::cout << "0.退出游戏\n";
 
         std::cout << "输入选项: ";
         std::cin >> choice;
 
-        // Confirm choice
+/*        // 确认选项
         int confirm;
         std::cout << "你的输入: " << choice << ".再次输入以确认: ";
         std::cin >> confirm;
@@ -43,6 +43,7 @@ void Action::showMenu() {
             std::cout << "请重新输入.\n";
             continue;
         }
+*/
 
         switch(choice) {
             case 1: viewAttributes(); break;
@@ -52,10 +53,10 @@ void Action::showMenu() {
             case 5: manageEquipment(); break;
             case 6: manageRelicExchange(player,inventory,relicPool); break;
             case 7: shopInterface(); break;
-            case 8: randomEvent(); break;
+            //case 8: randomEvent(); break;
             case 9: challengeFinalBoss(); break;
-            case 10: lottery(); break;
-            case 11: smallGame(); break;
+            //case 10: lottery(); break;
+            //case 11: smallGame(); break;
             case 0: std::cout << "已退出\n"; break;
             default: std::cout << "错误输入，请重试\n";
         }
@@ -313,7 +314,7 @@ void Action::obtainLoot(Enemy& enemy) {
     }
 }
 
-void Action::smallGame() {
+/*void Action::smallGame() {
     Game g(6);
 
     // 设置日志输出
@@ -419,3 +420,4 @@ void Action::smallGame() {
 
     std::cout << "\n========== 感谢游戏！ ==========\n" << std::endl;
 }
+*/

@@ -35,6 +35,7 @@ void EnemyPool::initializeEnemies() {
          "食人魔", 99, 9, 3, 35, std::vector<Item>{potionPool.getRandomItem()}
     );
 
+
     // 稀有敌人
     std::vector<Item> eliteDrops;
     eliteDrops.emplace_back("上古卷轴", ItemType::Material, 75,nullptr,true);
@@ -42,6 +43,8 @@ void EnemyPool::initializeEnemies() {
     eliteEnemies.emplace_back("兽人精英", 120, 18, 5, 80, eliteDrops, std::move(SkillPool::getGoblinSkill()));
     eliteEnemies.emplace_back("Dark Wizard", 100, 25, 3, 90, eliteDrops);
     eliteEnemies.emplace_back("Stone Golem", 200, 15, 8, 100, eliteDrops);
+    eliteEnemies.emplace_back("史莱姆之王", 500, 5, 20, 100, eliteDrops,std::move(SkillPool::getSlimeSkill()));
+
 
     // 大boss
     std::vector<Item> bossDrops;

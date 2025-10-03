@@ -47,7 +47,11 @@ void Battle::start() {
 
 void Battle::playerTurn() {
     std::cout << "\n===== 玩家回合 =====\n";
-    player.display();
+    std::cout << "[战士] " << player.getName() << " | 等级: " << player.getLevel()
+              << " | 血量: " << player.getHP() << "/" << player.getMaxHP()
+              << " | 力量: " << player.getSTR() << " 敏捷: " << player.getDEX() << " 智力: " << player.getINT()
+              << " | 伤害: " << player.getDamage() << " | 防御: " << player.getDefense()
+              << std::endl;
 
     std::cout << "敌人列表:\n";
     for (size_t i = 0; i < enemies.size(); ++i) {
@@ -55,27 +59,41 @@ void Battle::playerTurn() {
         enemies[i]->display();
     }
 
-    std::cout << "选择操作:\n1. 攻击\n2. 治疗(+20HP)\n> ";
     int choice;
-    std::cin >> choice;
+    while (true) {
+        std::cout << "请选择操作:" << std::endl << "1. 攻击" << std::endl << "2. 治疗: ";
+        std::cin >> choice;
 
-    if (!std::cin) {
-        std::cin.clear();
-        std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
-        choice = 1;
+        // 检查输入是否为有效整数
+        if (!std::cin) {
+            std::cin.clear();
+            std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
+            std::cout << "输入无效！请重新输入！\n";
+            continue;
+        }
+
+        // 检查 choice 是否在合法范围内
+        if (choice == 1 || choice == 2) {
+            break; // 输入有效，跳出循环
+        } else {
+            std::cout << "输入无效，请重新输入！\n";
+            // 继续循环
+        }
     }
 
+    // 此时 choice 一定是 1 或 2，安全执行后续逻辑
     if (choice == 1) {
         std::cout << "选择攻击目标编号: ";
         int targetIndex;
         std::cin >> targetIndex;
-        if (targetIndex < 1 || targetIndex > (int)enemies.size()) targetIndex = 1;
+        if (targetIndex < 1 || targetIndex > (int)enemies.size()) {
+            targetIndex = 1; // 默认第一个
+        }
 
         player.attack(*enemies[targetIndex-1]);
         if (enemies[targetIndex-1]->isDead()) {
             std::cout << enemies[targetIndex-1]->getName() << " 被击败！\n";
 
-            // ✅ 当场掉落物品
             for (auto& item : enemies[targetIndex-1]->getDeathDrop()) {
                 player.getInventory().addItem(item);
                 std::cout << "掉落了 " << item.getName() << "！\n";
@@ -85,8 +103,9 @@ void Battle::playerTurn() {
     } else if (choice == 2) {
         player.changeHeal(20);
         std::cout << player.getName() << " 恢复了 20 点 HP！" << std::endl;
-    } else {
-        std::cout << "输入无效，默认攻击第一个敌人！" << std::endl;
+    }
+
+/*        std::cout << "输入无效，默认攻击第一个敌人！" << std::endl;
         player.attack(*enemies[0]);
         if (enemies[0]->isDead()) {
             std::cout << enemies[0]->getName() << " 被击败！\n";
@@ -97,7 +116,7 @@ void Battle::playerTurn() {
             defeatedCount++;
         }
     }
-
+*/
     // ✅ 攻击回合结束后清理死亡敌人
     enemies.erase(std::remove_if(enemies.begin(), enemies.end(),
         [](const std::unique_ptr<Enemy>& e){ return e->isDead(); }),

@@ -28,13 +28,13 @@ public:
     std::string getDescription() const { return description; }
 
     // ====== 钩子方法 ======
-    virtual void onAcquire(Player& player) {}
-    virtual void onAttack(Player& player, Enemy& enemy, int& damage) {}
-    virtual void onDamageDealt(Player& player, Enemy& enemy, int damage) {}
-    virtual void onTakeDamage(Player& player, int& damage) {}
-    virtual void onTurnStart(Player& player) {}
-    virtual void onTurnEnd(Player& player) {}
-    virtual void onLevelUp(Player& player) {}
+    virtual void onAcquire(Player& player) {}                               // 获得增强
+    virtual void onAttack(Player& player, Enemy& enemy, int& damage) {}     // 攻击相关
+    virtual void onDamageDealt(Player& player, Enemy& enemy, int damage) {} // 伤害相关
+    virtual void onTakeDamage(Player& player, int& damage) {}               // 受伤相关
+    virtual void onTurnStart(Player& player) {}                             // 回合开始buff
+    virtual void onTurnEnd(Player& player) {}                               // 回合结束buff
+    virtual void onLevelUp(Player& player) {}                               // 等级相关
 };
 
 // ========== 具体遗物类 ==========
