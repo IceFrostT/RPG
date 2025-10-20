@@ -314,108 +314,13 @@ void Action::obtainLoot(Enemy& enemy) {
 }
 
 void Action::smallGame() {
-    Game g(6);
-
-    // 设置日志输出
-    g.setLogger([](const std::string &s){
-        std::cout << "[LOG] " << s << std::endl;
-    });
-
-    // 存储当前游戏状态
-    GameStateSnapshot currentState;
-
-    // 状态变化回调
-    g.onStateChange = [&](const GameStateSnapshot& s){
-        currentState = s;
-
-        // 清屏（跨平台）
-        #ifdef _WIN32
-            system("cls");
-        #else
-            system("clear");
-        #endif
-
-        // 打印游戏界面
-        printGameUI(s);
-    };
-
-    // 添加玩家
-    int aliceId = g.addPlayer("Alice", 1000, false);
-    int bobId = g.addPlayer("BotBob", 1000, true);
-
-    std::cout << "\n========== 欢迎来到德州扑克 ==========\n" << std::endl;
-    std::cout << "玩家: Alice (你)" << std::endl;
-    std::cout << "对手: BotBob (AI)" << std::endl;
-    std::cout << "\n按回车键开始游戏...";
-
+    // 清理输入缓存，避免上一次菜单输入残留影响回车
+    std::cin.clear();
     std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
-    std::cin.get();
 
-    // 开始第一手牌
-    g.startHand();
-    std::this_thread::sleep_for(std::chrono::milliseconds(500));
+    // 直接进入德扑小游戏（自由玩，多手循环）
+    runTexasMiniGame();
 
-    // 游戏主循环
-    bool gameRunning = true;
-    while (gameRunning) {
-        currentState = g.getStateSnapshot();
-
-        // 推进游戏
-        if (currentState.awaitingAction) {
-            int currentSeat = currentState.currentPlayerSeat;
-
-            if (currentSeat >= 0 && currentSeat < (int)currentState.playerNames.size()) {
-                // 当前玩家
-                std::string currentPlayer = currentState.playerNames[currentSeat];
-                bool isAI = (currentPlayer == "BotBob");
-
-                if (isAI) {
-                    // AI自动行动
-                    std::cout << "\n🤖 BotBob 思考中..." << std::endl;
-                    std::this_thread::sleep_for(std::chrono::milliseconds(1500));
-                    g.advanceToNextAction();
-                } else {
-                    // 人类玩家输入 - 显示完整状态
-                    printDetailedGameState(currentState, currentSeat);
-                    Action_2 action = getUserAction(currentState, currentSeat);
-                    g.submitAction(aliceId, action);
-                }
-            }
-        } else {
-            // 等待状态变化或手牌结束
-            std::this_thread::sleep_for(std::chrono::milliseconds(100));
-
-            // 检查是否需要开始新一手牌
-            if (!currentState.awaitingAction) {
-                std::cout << "\n━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━" << std::endl;
-                std::cout << "按回车键继续下一手牌，或输入 'q' 退出: ";
-                std::string input;
-                std::getline(std::cin, input);
-
-                if (input == "q" || input == "Q") {
-                    gameRunning = false;
-                    break;
-                }
-
-                // 检查玩家筹码
-                bool canContinue = false;
-                for (size_t i = 0; i < currentState.stacks.size(); ++i) {
-                    if (currentState.stacks[i] > 0) {
-                        canContinue = true;
-                    }
-                }
-
-                if (!canContinue) {
-                    std::cout << "\n游戏结束！所有玩家筹码不足。" << std::endl;
-                    gameRunning = false;
-                    break;
-                }
-
-                g.startHand();
-                std::this_thread::sleep_for(std::chrono::milliseconds(500));
-            }
-        }
-    }
-
-    std::cout << "\n========== 感谢游戏！ ==========\n" << std::endl;
+    // 返回主菜单前稍作停顿
+    std::this_thread::sleep_for(std::chrono::milliseconds(300));
 }
