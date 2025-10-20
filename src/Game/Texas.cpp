@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <array>
 #include <chrono>
+#include <cstdlib>
 #include <functional>
 #include <iostream>
 #include <limits>
@@ -19,6 +20,23 @@
 //  内部实现全部封装在本文件中：牌、牌堆、评估器、状态机、UI
 //  头文件仅暴露：TexasDuelResult / runTexasMiniGame / runTexasDuelOneHand
 // ======================================================
+
+// -------------------- RNG（测试可复现） --------------------
+static std::mt19937& globalRng() {
+    static std::mt19937 rng = []{
+        const char* s = std::getenv("TEXAS_SEED");
+        if (s) {
+            try { return std::mt19937{ static_cast<unsigned>(std::stoul(s)) }; }
+            catch(...) {}
+        }
+        return std::mt19937{ std::random_device{}() };
+    }();
+    return rng;
+}
+static bool randPct(int p) {
+    std::uniform_int_distribution<int> d(1,100);
+    return d(globalRng()) <= p;
+}
 
 // -------------------- 基础牌型 --------------------
 static const char* RANK_STR = "..23456789TJQKA";
@@ -50,8 +68,7 @@ struct Deck {
                 cards.emplace_back(r, (Suit)s);
     }
     void shuffle() {
-        static std::mt19937 rng{std::random_device{}()};
-        std::shuffle(cards.begin(), cards.end(), rng);
+        std::shuffle(cards.begin(), cards.end(), globalRng());
     }
     Card deal() {
         Card c = cards.back();
@@ -59,12 +76,6 @@ struct Deck {
         return c;
     }
 };
-
-static bool randPct(int p) {
-    static std::mt19937 g{std::random_device{}()};
-    std::uniform_int_distribution<int> d(1,100);
-    return d(g) <= p;
-}
 
 // -------------------- 玩家/行动/底池 --------------------
 enum class ActionType { Fold, CheckCall, Raise };
@@ -182,6 +193,64 @@ static HandValue evaluate7(const std::array<Card,7>& cards) {
     return HandValue{(int)HighCard, highs};
 }
 
+// -------------------- Bot 牌力估计（蒙特卡洛） --------------------
+static bool cardEq(const Card& a, const Card& b){ return a.rank==b.rank && a.suit==b.suit; }
+static std::vector<Card> fullDeck52(){
+    std::vector<Card> v; v.reserve(52);
+    for(int r=2;r<=14;++r) for(int s=0;s<4;++s) v.emplace_back(r,(Suit)s);
+    return v;
+}
+static inline void removeKnown(std::vector<Card>& pool, const Card& c){
+    pool.erase(std::remove_if(pool.begin(), pool.end(),
+                [&](const Card& x){ return cardEq(x,c); }), pool.end());
+}
+static inline void removeKnown(std::vector<Card>& pool, const std::vector<Card>& cs){
+    for (auto& c: cs) removeKnown(pool, c);
+}
+/** 估计当前街（基于己方两张 + 已知公共牌）的胜率 P(赢) + 0.5 * P(平) */
+static double estimateWinProb(const Card selfHole[2], const std::vector<Card>& knownBoard, int samples){
+    std::vector<Card> pool = fullDeck52();
+    removeKnown(pool, selfHole[0]);
+    removeKnown(pool, selfHole[1]);
+    removeKnown(pool, knownBoard);
+
+    int boardMissing = 5 - (int)knownBoard.size();
+    if (boardMissing < 0) boardMissing = 0;
+
+    double wins=0, ties=0, total=0;
+
+    std::array<Card,7> self7{};
+    std::array<Card,7> opp7{};
+
+    for (int t=0; t<samples; ++t){
+        if ((int)pool.size() < 2 + boardMissing) break;
+
+        std::shuffle(pool.begin(), pool.end(), globalRng());
+        Card oppHole[2] = { pool[0], pool[1] };
+
+        std::vector<Card> finalBoard = knownBoard;
+        for (int i=0;i<boardMissing;i++) finalBoard.push_back(pool[2+i]);
+
+        self7[0]=selfHole[0]; self7[1]=selfHole[1];
+        for (int i=0;i<5;i++) self7[2+i] = finalBoard[i];
+
+        opp7[0]=oppHole[0]; opp7[1]=oppHole[1];
+        for (int i=0;i<5;i++) opp7[2+i] = finalBoard[i];
+
+        auto hvSelf = evaluate7(self7);
+        auto hvOpp  = evaluate7(opp7);
+
+        if (hvOpp < hvSelf) wins += 1.0;
+        else if (hvSelf < hvOpp) {}
+        else ties += 1.0;
+
+        total += 1.0;
+    }
+
+    if (total <= 0) return 0.5;
+    return (wins + 0.5*ties)/total;
+}
+
 // -------------------- UI 快照（内部使用） --------------------
 enum class Street { Preflop=0, Flop, Turn, River, Showdown };
 
@@ -253,30 +322,59 @@ public:
     void advanceToNextAction() {
         if (!awaitingAction_) return;
 
-        // 若当前玩家无筹码（全下后），直接交给下一个能行动的座位或切街
         if (!canActAtSeat(currentPlayer_)) { toNextPlayer(); return; }
 
         auto &p = players_[currentPlayer_];
         int need = currentBet_ - p.contributionThisRound;
 
-        Action_2 a;
         if (p.isAI) {
-            // 极简 AI：偏跟注，小概率加注；缺筹码时弃牌
-            if (need <= 0) {
-                a = randPct(20) && p.stack >= std::max(20, bigBlind_)
-                        ? Action_2(ActionType::Raise, currentBet_ + std::max(20, bigBlind_))
-                        : Action_2(ActionType::CheckCall, 0);
-            } else {
-                a = (need > p.stack)
-                        ? Action_2(ActionType::Fold, 0)
-                        : (randPct(15) && p.stack >= need + std::max(20, bigBlind_)
-                               ? Action_2(ActionType::Raise, currentBet_ + std::max(20, bigBlind_))
-                               : Action_2(ActionType::CheckCall, 0));
+            // ===== Bob AI：胜率 + 赔率 =====
+            int samples = 400;
+            if (const char* s = std::getenv("TEXAS_SAMPLES")) {
+                try { samples = std::max(50, std::min(2000, (int)std::strtol(s,nullptr,10))); } catch(...) {}
             }
+            std::vector<Card> knownBoard = community_;
+            double wp = estimateWinProb(p.hole, knownBoard, samples); // 0..1
+
+            double pot = (double)pot_.amount;
+            double breakeven = (need>0) ? ((double)need / (pot + need)) : 0.0;
+
+            int minRaise = std::max(20, bigBlind_);
+            auto makeRaiseTo = [&](int steps){
+                return currentBet_ + std::max(minRaise, steps*minRaise);
+            };
+
+            Action_2 a;
+            if (need <= 0) {
+                if (wp > 0.75) {
+                    if (wp > 0.90 && randPct(20)) a = Action_2(ActionType::Raise, 1<<30);
+                    else                          a = Action_2(ActionType::Raise, makeRaiseTo(3));
+                } else if (wp > 0.60) {
+                    a = Action_2(ActionType::Raise, makeRaiseTo(1));
+                } else {
+                    a = randPct(10) ? Action_2(ActionType::Raise, makeRaiseTo(1))
+                                    : Action_2(ActionType::CheckCall, 0);
+                }
+            } else {
+                if (p.stack <= need) {
+                    a = (wp >= breakeven + 0.05) ? Action_2(ActionType::CheckCall, 0)
+                                                 : Action_2(ActionType::Fold, 0);
+                } else {
+                    if (wp + 0.02 < breakeven) {
+                        a = Action_2(ActionType::Fold, 0);
+                    } else if (wp > std::max(0.66, breakeven + 0.15)) {
+                        if (wp > 0.90 && randPct(15)) a = Action_2(ActionType::Raise, 1<<30);
+                        else if (wp > 0.80)           a = Action_2(ActionType::Raise, makeRaiseTo(3));
+                        else                           a = Action_2(ActionType::Raise, makeRaiseTo(1));
+                    } else {
+                        a = Action_2(ActionType::CheckCall, 0);
+                    }
+                }
+            }
+
             submitAction(p.id, a);
         } else {
-            // 人类玩家由外部 UI 提交（runTexasMiniGame / runTexasDuelOneHand 内部会调用 submitAction）
-            return;
+            return; // 人类玩家在外层 UI 提交
         }
     }
 
@@ -291,7 +389,7 @@ public:
             case ActionType::Fold:
                 p.folded = true;
                 os << p.name << " 弃牌";
-                actionsThisStreet_++;               // 记录动作发生
+                actionsThisStreet_++;
                 toNextPlayer(true);
                 break;
             case ActionType::CheckCall: {
@@ -356,7 +454,6 @@ public:
     std::string awardString() const { return awardMsg_; }
     bool canStartAnotherHand() const { int alive=0; for (auto&p:players_) if (p.stack>0) alive++; return alive>=2; }
 
-    // 公开一个“展示最终牌面”的输出（便于小游戏/决斗结束时显示）
     void printRevealAll() const {
         if (street_ != Street::Showdown) return;
         std::cout << "\n=== 摊牌（Reveal） ===\n";
@@ -389,16 +486,13 @@ private:
     bool awaitingAction_{false};
     Street street_{Street::Preflop};
 
-    // —— 关键补丁：下注轮动作计数 —— //
-    int actionsThisStreet_{0}; // 自该街开始以来发生的动作数量
+    int actionsThisStreet_{0}; // 该街发生的动作数（用于“至少行动过一次再切街”）
 
     std::function<void(const std::string&)> logger_{};
     std::function<void(const GameStateSnapshot&)> onState_{};
     std::string lastLog_{}, awardMsg_{};
 
     // ---- 工具 ----
-    static bool isAlive(const Player_2& p){ return !p.folded; }
-
     bool canActAtSeat(int seat) const {
         const auto& p = players_[seat];
         if (p.folded) return false;
@@ -408,9 +502,9 @@ private:
     bool noOneCanActThisRound() const {
         for (const auto& p : players_) {
             if (p.folded) continue;
-            if (p.stack > 0) return false; // 还有人有筹码 => 理论上还能行动
+            if (p.stack > 0) return false;
         }
-        return true; // 全部 0 筹码（典型：全下），直接切街/摊牌
+        return true; // 全部 0 筹码（全下）
     }
 
     int nextActiveSeatFrom(int seat) const {
@@ -501,13 +595,10 @@ private:
                 break;
         }
 
-        // —— 新一街开始：动作计数归零 —— //
-        actionsThisStreet_ = 0;
+        actionsThisStreet_ = 0; // 新一街开始
 
-        // 选择下一位可行动座位（翻牌/转牌/河牌：从庄位下一位开始）
         currentPlayer_ = nextActiveSeatFrom(button_);
         if (!canActAtSeat(currentPlayer_) || noOneCanActThisRound()) {
-            // 这街也没人能动：连跳直到摊牌
             if (street_ == Street::River) { awaitingAction_ = false; showdown(false); }
             else moveToNextStreet();
             return;
@@ -533,7 +624,7 @@ private:
             return;
         }
 
-        // 或者：再也无人能行动（例如双方全下）
+        // 或：再也无人能行动（全下）
         if (noOneCanActThisRound()) {
             awaitingAction_ = false;
             if (street_ == Street::River) showdown(false);
@@ -569,7 +660,7 @@ private:
     }
 };
 
-// -------------------- 控制台 UI 辅助 --------------------
+// -------------------- 控制台 UI 辅助（仅小游戏/手动游玩用；测试不依赖交互） --------------------
 static void printState(const GameStateSnapshot& s, int seat){
     std::cout << "\n----------------------------------------\n";
     std::cout << "底池: " << s.pot << " | 当前注: " << s.currentBet << " | 轮次: ";
@@ -647,7 +738,7 @@ void runTexasMiniGame() {
                     bool isAI = (s.currentPlayerSeat>=0 && s.playerNames[s.currentPlayerSeat] == "BotBob");
                     if (isAI) {
                         std::cout << "\n🤖 BotBob 思考中...\n";
-                        std::this_thread::sleep_for(std::chrono::milliseconds(600));
+                        std::this_thread::sleep_for(std::chrono::milliseconds(200)); // 轻微延时可读性
                         g.advanceToNextAction();
                     } else {
                         printState(s, s.currentPlayerSeat);
@@ -660,7 +751,7 @@ void runTexasMiniGame() {
                     g.printRevealAll(); // 展示摊牌信息
                     break;
                 }
-                std::this_thread::sleep_for(std::chrono::milliseconds(150));
+                std::this_thread::sleep_for(std::chrono::milliseconds(100));
             }
         }
         if (!g.canStartAnotherHand()) {
@@ -687,6 +778,7 @@ TexasDuelResult runTexasDuelOneHand() {
     g.setBlinds(10, 20);
     g.startHand();
 
+    // 决斗内不需要交互（测试可设 TEXAS_SEED/TEXAS_SAMPLES 控制稳定性）
     while (true) {
         auto s = g.snapshot();
         if (s.awaitingAction) {
@@ -694,16 +786,21 @@ TexasDuelResult runTexasDuelOneHand() {
             if (isAI) {
                 g.advanceToNextAction();
             } else {
+                // 若在战斗里也允许玩家交互，请保留以下两行；自动化测试可跳过：
+                // auto a = Action_2(ActionType::CheckCall, 0); // 默认选择：不加注
+                // g.submitAction(humanId, a);
+
+                // 为了可玩性，保留控制台交互（有 UI 时会走玩家输入）
                 printState(s, s.currentPlayerSeat);
                 auto a = askUser(s);
-                if (a.type == ActionType::Raise && a.amount >= (1<<29)) humanAllIn = true; // 约定：超大 raise 视为 All-in
+                if (a.type == ActionType::Raise && a.amount >= (1<<29)) humanAllIn = true;
                 g.submitAction(humanId, a);
             }
         } else {
             if (g.isHandOver()) {
                 g.printRevealAll(); // 结束前展示双方底牌与公牌
             }
-            break; // 一手结束或切街中不等待行动
+            break;
         }
     }
 

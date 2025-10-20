@@ -1,57 +1,57 @@
-cmake_minimum_required(VERSION 4.0)
-project(RPG)
+cmake_minimum_required(VERSION 3.16)
+project(RPG CXX)
 
 set(CMAKE_CXX_STANDARD 14)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
-add_executable(RPG main.cpp
-        src/Player/Player.cpp
-        src/Player/Player.h
-        src/logic/Battle.cpp
-        src/logic/Battle.h
-        src/Enemy/Enemy.cpp
-        src/Enemy/Enemy.h
-        src/logic/Utils.cpp
-        src/logic/Utils.h
-        src/Player/warrior.cpp
-        src/Player/warrior.h
-        src/logic/Action.cpp
-        src/logic/Action.h
-        src/Shop/Shop.cpp
-        src/Shop/Shop.h
-        src/Pool/EnemyPool.cpp
-        src/Pool/EnemyPool.h
-        src/Shop/Item.cpp
-        src/Shop/Item.h
-        src/Shop/Inventory.cpp
-        src/Shop/Inventory.h
-        src/Pool/ItemPool.cpp
-        src/Pool/ItemPool.h
-        src/Player/Mage.cpp
-        src/Player/Mage.h
-        src/Enemy/Skill.cpp
-        src/Enemy/Skill.h
-        src/Pool/SkillPool.cpp
-        src/Pool/SkillPool.h
-        main_test.cpp
-        src/Relic/Relic.cpp
-        src/Relic/Relic.h
-        src/Pool/RelicPool.cpp
-        src/Pool/RelicPool.h
-        src/Game/Texas.cpp
-        src/Game/Texas.h
+option(BUILD_RPG_TESTS "Build the Texas poker tests" ON)
+
+# ---------- 主程序 RPG ----------
+file(GLOB_RECURSE RPG_SOURCES CONFIGURE_DEPENDS
+        src/*.cpp
+        main.cpp
+)
+# 把测试目录从主程序里排除，避免“两个 main”
+list(FILTER RPG_SOURCES EXCLUDE REGEX ".*/RPG_tests/.*")
+
+add_executable(RPG ${RPG_SOURCES})
+
+target_include_directories(RPG PRIVATE
+        src/logic
+        src/Player
+        src/Pool
+        src/Shop
+        src/Enemy
+        src/Relic
+        src/Game
 )
 
-
-if(MSVC)
-    add_compile_options(/utf-8)
+# ---------- 测试可执行 RPG_tests ----------
+if (BUILD_RPG_TESTS)
+    add_executable(RPG_tests
+            RPG_tests/main_test.cpp
+            src/Game/Texas.cpp
+            src/logic/Utils.cpp
+    )
+    # 关键：给测试目标加上包含路径，才能 #include "Texas.h"
+    target_include_directories(RPG_tests PRIVATE
+            src/Game
+            src/logic
+            src/Player
+            src/Pool
+            src/Shop
+            src/Enemy
+            src/Relic
+    )
+    set_target_properties(RPG_tests PROPERTIES RUNTIME_OUTPUT_NAME "RPG_tests")
 endif()
 
+# Windows 编译选项
+if(MSVC)
+    add_compile_options(/utf-8)
+    if (BUILD_RPG_TESTS)
+        target_compile_options(RPG_tests PRIVATE /utf-8)
+    endif()
+endif()
 
-target_include_directories(RPG PRIVATE src/logic)
-target_include_directories(RPG PRIVATE src/Player)
-target_include_directories(RPG PRIVATE src/Pool)
-target_include_directories(RPG PRIVATE src/Shop)
-target_include_directories(RPG PRIVATE src/Enemy)
-target_include_directories(RPG PRIVATE src/Relic)
-target_include_directories(RPG PRIVATE src/Game)
-
+add_compile_options(-finput-charset=UTF-8 -fexec-charset=UTF-8)
