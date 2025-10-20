@@ -13,14 +13,14 @@ private:
 
 public:
     Inventory() = default;
-    void addItem(const Item& item);
-    void removeItem(int index);
-    void showInventory() const;
-    void useItem(int index, Player& player);
-    bool isEmpty() const;
-    int findItemByName(const std::string& name) const;
+    void addItem(const Item& item);                     // 添加物品
+    void removeItem(int index);                         // 移除物品
+    void showInventory() const;                         // 展示背包
+    void useItem(int index, Player& player);            // 使用物品
+    bool isEmpty() const;                               // 是否为空
+    int findItemByName(const std::string& name) const;  // 寻找物品
     size_t size() const;
-    const Item& getItem(int index) const;
+    const Item& getItem(int index) const;               // 获取物品
 
 };
 

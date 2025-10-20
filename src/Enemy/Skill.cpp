@@ -38,9 +38,9 @@ Split::Split()
 std::unique_ptr<Enemy> Split::use(Player& target) {
     std::cout << "敌人使用了【" << name << "】："
               << description << std::endl;
-    std::cout << "史莱姆召唤了小史莱姆！" << std::endl;
+    std::cout << "召唤了小史莱姆！" << std::endl;
 
-    auto newSlime = std::make_unique<Enemy>("小史莱姆", 15, 3, 1, 5);
+    auto newSlime = std::make_unique<Enemy>("小史莱姆", 5, target.getHP()/5, 0, 0);
     return newSlime;                        //生成了小史莱姆，用于判断是否生成了敌人
 }
 
@@ -55,11 +55,11 @@ Wolf::Wolf()
 std::unique_ptr<Enemy> Wolf::use(Player& target) {
     std::cout << "敌人使用了【" << name << "】："
               << description << std::endl;
-    std::cout<<"第一段"<<std::endl;
+    std::cout<<"第一段"<<" ";
     target.takeDamage(8);
-    std::cout<<"第二段"<<std::endl;
+    std::cout<<"第二段"<<" ";
     target.takeDamage(8);
-    std::cout<<"第三段"<<std::endl;
+    std::cout<<"第三段"<<" ";
     target.takeDamage(8);
     return nullptr;
 }
