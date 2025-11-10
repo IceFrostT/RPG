@@ -1,0 +1,128 @@
+[
+{
+  "directory": "E:/Baidu/BaiduSyncdisk/Clion/RPG/build",
+  "command": "C:\\msys64\\ucrt64\\bin\\g++.exe  @CMakeFiles/RPG.dir/includes_CXX.rsp -g -std=gnu++14 -o CMakeFiles\\RPG.dir\\main.cpp.obj -c E:\\Baidu\\BaiduSyncdisk\\Clion\\RPG\\main.cpp",
+  "file": "E:/Baidu/BaiduSyncdisk/Clion/RPG/main.cpp",
+  "output": "CMakeFiles/RPG.dir/main.cpp.obj"
+},
+{
+  "directory": "E:/Baidu/BaiduSyncdisk/Clion/RPG/build",
+  "command": "C:\\msys64\\ucrt64\\bin\\g++.exe  @CMakeFiles/RPG.dir/includes_CXX.rsp -g -std=gnu++14 -o CMakeFiles\\RPG.dir\\src\\Enemy\\Enemy.cpp.obj -c E:\\Baidu\\BaiduSyncdisk\\Clion\\RPG\\src\\Enemy\\Enemy.cpp",
+  "file": "E:/Baidu/BaiduSyncdisk/Clion/RPG/src/Enemy/Enemy.cpp",
+  "output": "CMakeFiles/RPG.dir/src/Enemy/Enemy.cpp.obj"
+},
+{
+  "directory": "E:/Baidu/BaiduSyncdisk/Clion/RPG/build",
+  "command": "C:\\msys64\\ucrt64\\bin\\g++.exe  @CMakeFiles/RPG.dir/includes_CXX.rsp -g -std=gnu++14 -o CMakeFiles\\RPG.dir\\src\\Enemy\\Skill.cpp.obj -c E:\\Baidu\\BaiduSyncdisk\\Clion\\RPG\\src\\Enemy\\Skill.cpp",
+  "file": "E:/Baidu/BaiduSyncdisk/Clion/RPG/src/Enemy/Skill.cpp",
+  "output": "CMakeFiles/RPG.dir/src/Enemy/Skill.cpp.obj"
+},
+{
+  "directory": "E:/Baidu/BaiduSyncdisk/Clion/RPG/build",
+  "command": "C:\\msys64\\ucrt64\\bin\\g++.exe  @CMakeFiles/RPG.dir/includes_CXX.rsp -g -std=gnu++14 -o CMakeFiles\\RPG.dir\\src\\Game\\Texas.cpp.obj -c E:\\Baidu\\BaiduSyncdisk\\Clion\\RPG\\src\\Game\\Texas.cpp",
+  "file": "E:/Baidu/BaiduSyncdisk/Clion/RPG/src/Game/Texas.cpp",
+  "output": "CMakeFiles/RPG.dir/src/Game/Texas.cpp.obj"
+},
+{
+  "directory": "E:/Baidu/BaiduSyncdisk/Clion/RPG/build",
+  "command": "C:\\msys64\\ucrt64\\bin\\g++.exe  @CMakeFiles/RPG.dir/includes_CXX.rsp -g -std=gnu++14 -o CMakeFiles\\RPG.dir\\src\\Player\\Mage.cpp.obj -c E:\\Baidu\\BaiduSyncdisk\\Clion\\RPG\\src\\Player\\Mage.cpp",
+  "file": "E:/Baidu/BaiduSyncdisk/Clion/RPG/src/Player/Mage.cpp",
+  "output": "CMakeFiles/RPG.dir/src/Player/Mage.cpp.obj"
+},
+{
+  "directory": "E:/Baidu/BaiduSyncdisk/Clion/RPG/build",
+  "command": "C:\\msys64\\ucrt64\\bin\\g++.exe  @CMakeFiles/RPG.dir/includes_CXX.rsp -g -std=gnu++14 -o CMakeFiles\\RPG.dir\\src\\Player\\Player.cpp.obj -c E:\\Baidu\\BaiduSyncdisk\\Clion\\RPG\\src\\Player\\Player.cpp",
+  "file": "E:/Baidu/BaiduSyncdisk/Clion/RPG/src/Player/Player.cpp",
+  "output": "CMakeFiles/RPG.dir/src/Player/Player.cpp.obj"
+},
+{
+  "directory": "E:/Baidu/BaiduSyncdisk/Clion/RPG/build",
+  "command": "C:\\msys64\\ucrt64\\bin\\g++.exe  @CMakeFiles/RPG.dir/includes_CXX.rsp -g -std=gnu++14 -o CMakeFiles\\RPG.dir\\src\\Player\\warrior.cpp.obj -c E:\\Baidu\\BaiduSyncdisk\\Clion\\RPG\\src\\Player\\warrior.cpp",
+  "file": "E:/Baidu/BaiduSyncdisk/Clion/RPG/src/Player/warrior.cpp",
+  "output": "CMakeFiles/RPG.dir/src/Player/warrior.cpp.obj"
+},
+{
+  "directory": "E:/Baidu/BaiduSyncdisk/Clion/RPG/build",
+  "command": "C:\\msys64\\ucrt64\\bin\\g++.exe  @CMakeFiles/RPG.dir/includes_CXX.rsp -g -std=gnu++14 -o CMakeFiles\\RPG.dir\\src\\Pool\\EnemyPool.cpp.obj -c E:\\Baidu\\BaiduSyncdisk\\Clion\\RPG\\src\\Pool\\EnemyPool.cpp",
+  "file": "E:/Baidu/BaiduSyncdisk/Clion/RPG/src/Pool/EnemyPool.cpp",
+  "output": "CMakeFiles/RPG.dir/src/Pool/EnemyPool.cpp.obj"
+},
+{
+  "directory": "E:/Baidu/BaiduSyncdisk/Clion/RPG/build",
+  "command": "C:\\msys64\\ucrt64\\bin\\g++.exe  @CMakeFiles/RPG.dir/includes_CXX.rsp -g -std=gnu++14 -o CMakeFiles\\RPG.dir\\src\\Pool\\ItemPool.cpp.obj -c E:\\Baidu\\BaiduSyncdisk\\Clion\\RPG\\src\\Pool\\ItemPool.cpp",
+  "file": "E:/Baidu/BaiduSyncdisk/Clion/RPG/src/Pool/ItemPool.cpp",
+  "output": "CMakeFiles/RPG.dir/src/Pool/ItemPool.cpp.obj"
+},
+{
+  "directory": "E:/Baidu/BaiduSyncdisk/Clion/RPG/build",
+  "command": "C:\\msys64\\ucrt64\\bin\\g++.exe  @CMakeFiles/RPG.dir/includes_CXX.rsp -g -std=gnu++14 -o CMakeFiles\\RPG.dir\\src\\Pool\\RelicPool.cpp.obj -c E:\\Baidu\\BaiduSyncdisk\\Clion\\RPG\\src\\Pool\\RelicPool.cpp",
+  "file": "E:/Baidu/BaiduSyncdisk/Clion/RPG/src/Pool/RelicPool.cpp",
+  "output": "CMakeFiles/RPG.dir/src/Pool/RelicPool.cpp.obj"
+},
+{
+  "directory": "E:/Baidu/BaiduSyncdisk/Clion/RPG/build",
+  "command": "C:\\msys64\\ucrt64\\bin\\g++.exe  @CMakeFiles/RPG.dir/includes_CXX.rsp -g -std=gnu++14 -o CMakeFiles\\RPG.dir\\src\\Pool\\SkillPool.cpp.obj -c E:\\Baidu\\BaiduSyncdisk\\Clion\\RPG\\src\\Pool\\SkillPool.cpp",
+  "file": "E:/Baidu/BaiduSyncdisk/Clion/RPG/src/Pool/SkillPool.cpp",
+  "output": "CMakeFiles/RPG.dir/src/Pool/SkillPool.cpp.obj"
+},
+{
+  "directory": "E:/Baidu/BaiduSyncdisk/Clion/RPG/build",
+  "command": "C:\\msys64\\ucrt64\\bin\\g++.exe  @CMakeFiles/RPG.dir/includes_CXX.rsp -g -std=gnu++14 -o CMakeFiles\\RPG.dir\\src\\Relic\\Relic.cpp.obj -c E:\\Baidu\\BaiduSyncdisk\\Clion\\RPG\\src\\Relic\\Relic.cpp",
+  "file": "E:/Baidu/BaiduSyncdisk/Clion/RPG/src/Relic/Relic.cpp",
+  "output": "CMakeFiles/RPG.dir/src/Relic/Relic.cpp.obj"
+},
+{
+  "directory": "E:/Baidu/BaiduSyncdisk/Clion/RPG/build",
+  "command": "C:\\msys64\\ucrt64\\bin\\g++.exe  @CMakeFiles/RPG.dir/includes_CXX.rsp -g -std=gnu++14 -o CMakeFiles\\RPG.dir\\src\\Shop\\Inventory.cpp.obj -c E:\\Baidu\\BaiduSyncdisk\\Clion\\RPG\\src\\Shop\\Inventory.cpp",
+  "file": "E:/Baidu/BaiduSyncdisk/Clion/RPG/src/Shop/Inventory.cpp",
+  "output": "CMakeFiles/RPG.dir/src/Shop/Inventory.cpp.obj"
+},
+{
+  "directory": "E:/Baidu/BaiduSyncdisk/Clion/RPG/build",
+  "command": "C:\\msys64\\ucrt64\\bin\\g++.exe  @CMakeFiles/RPG.dir/includes_CXX.rsp -g -std=gnu++14 -o CMakeFiles\\RPG.dir\\src\\Shop\\Item.cpp.obj -c E:\\Baidu\\BaiduSyncdisk\\Clion\\RPG\\src\\Shop\\Item.cpp",
+  "file": "E:/Baidu/BaiduSyncdisk/Clion/RPG/src/Shop/Item.cpp",
+  "output": "CMakeFiles/RPG.dir/src/Shop/Item.cpp.obj"
+},
+{
+  "directory": "E:/Baidu/BaiduSyncdisk/Clion/RPG/build",
+  "command": "C:\\msys64\\ucrt64\\bin\\g++.exe  @CMakeFiles/RPG.dir/includes_CXX.rsp -g -std=gnu++14 -o CMakeFiles\\RPG.dir\\src\\Shop\\Shop.cpp.obj -c E:\\Baidu\\BaiduSyncdisk\\Clion\\RPG\\src\\Shop\\Shop.cpp",
+  "file": "E:/Baidu/BaiduSyncdisk/Clion/RPG/src/Shop/Shop.cpp",
+  "output": "CMakeFiles/RPG.dir/src/Shop/Shop.cpp.obj"
+},
+{
+  "directory": "E:/Baidu/BaiduSyncdisk/Clion/RPG/build",
+  "command": "C:\\msys64\\ucrt64\\bin\\g++.exe  @CMakeFiles/RPG.dir/includes_CXX.rsp -g -std=gnu++14 -o CMakeFiles\\RPG.dir\\src\\logic\\Action.cpp.obj -c E:\\Baidu\\BaiduSyncdisk\\Clion\\RPG\\src\\logic\\Action.cpp",
+  "file": "E:/Baidu/BaiduSyncdisk/Clion/RPG/src/logic/Action.cpp",
+  "output": "CMakeFiles/RPG.dir/src/logic/Action.cpp.obj"
+},
+{
+  "directory": "E:/Baidu/BaiduSyncdisk/Clion/RPG/build",
+  "command": "C:\\msys64\\ucrt64\\bin\\g++.exe  @CMakeFiles/RPG.dir/includes_CXX.rsp -g -std=gnu++14 -o CMakeFiles\\RPG.dir\\src\\logic\\Battle.cpp.obj -c E:\\Baidu\\BaiduSyncdisk\\Clion\\RPG\\src\\logic\\Battle.cpp",
+  "file": "E:/Baidu/BaiduSyncdisk/Clion/RPG/src/logic/Battle.cpp",
+  "output": "CMakeFiles/RPG.dir/src/logic/Battle.cpp.obj"
+},
+{
+  "directory": "E:/Baidu/BaiduSyncdisk/Clion/RPG/build",
+  "command": "C:\\msys64\\ucrt64\\bin\\g++.exe  @CMakeFiles/RPG.dir/includes_CXX.rsp -g -std=gnu++14 -o CMakeFiles\\RPG.dir\\src\\logic\\Utils.cpp.obj -c E:\\Baidu\\BaiduSyncdisk\\Clion\\RPG\\src\\logic\\Utils.cpp",
+  "file": "E:/Baidu/BaiduSyncdisk/Clion/RPG/src/logic/Utils.cpp",
+  "output": "CMakeFiles/RPG.dir/src/logic/Utils.cpp.obj"
+},
+{
+  "directory": "E:/Baidu/BaiduSyncdisk/Clion/RPG/build",
+  "command": "C:\\msys64\\ucrt64\\bin\\g++.exe  @CMakeFiles/RPG_tests.dir/includes_CXX.rsp -g -std=gnu++14 -o CMakeFiles\\RPG_tests.dir\\RPG_tests\\main_test.cpp.obj -c E:\\Baidu\\BaiduSyncdisk\\Clion\\RPG\\RPG_tests\\main_test.cpp",
+  "file": "E:/Baidu/BaiduSyncdisk/Clion/RPG/RPG_tests/main_test.cpp",
+  "output": "CMakeFiles/RPG_tests.dir/RPG_tests/main_test.cpp.obj"
+},
+{
+  "directory": "E:/Baidu/BaiduSyncdisk/Clion/RPG/build",
+  "command": "C:\\msys64\\ucrt64\\bin\\g++.exe  @CMakeFiles/RPG_tests.dir/includes_CXX.rsp -g -std=gnu++14 -o CMakeFiles\\RPG_tests.dir\\src\\Game\\Texas.cpp.obj -c E:\\Baidu\\BaiduSyncdisk\\Clion\\RPG\\src\\Game\\Texas.cpp",
+  "file": "E:/Baidu/BaiduSyncdisk/Clion/RPG/src/Game/Texas.cpp",
+  "output": "CMakeFiles/RPG_tests.dir/src/Game/Texas.cpp.obj"
+},
+{
+  "directory": "E:/Baidu/BaiduSyncdisk/Clion/RPG/build",
+  "command": "C:\\msys64\\ucrt64\\bin\\g++.exe  @CMakeFiles/RPG_tests.dir/includes_CXX.rsp -g -std=gnu++14 -o CMakeFiles\\RPG_tests.dir\\src\\logic\\Utils.cpp.obj -c E:\\Baidu\\BaiduSyncdisk\\Clion\\RPG\\src\\logic\\Utils.cpp",
+  "file": "E:/Baidu/BaiduSyncdisk/Clion/RPG/src/logic/Utils.cpp",
+  "output": "CMakeFiles/RPG_tests.dir/src/logic/Utils.cpp.obj"
+}
+]
