@@ -1,7 +1,7 @@
 #include "Player.h"
 #include "../Enemy/Enemy.h"
 #include "../logic/Utils.h"
-#include "../relic/Relic.h"
+#include "../Relic/Relic.h"
 
 #include <iostream>
 

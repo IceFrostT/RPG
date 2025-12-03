@@ -17,6 +17,7 @@ list(FILTER RPG_SOURCES EXCLUDE REGEX ".*/RPG_tests/.*")
 add_executable(RPG ${RPG_SOURCES})
 
 target_include_directories(RPG PRIVATE
+        src
         src/logic
         src/Player
         src/Pool
@@ -32,9 +33,11 @@ if (BUILD_RPG_TESTS)
             RPG_tests/main_test.cpp
             src/Game/Texas.cpp
             src/logic/Utils.cpp
+            src/platform_console.cpp
     )
     # 关键：给测试目标加上包含路径，才能 #include "Texas.h"
     target_include_directories(RPG_tests PRIVATE
+            src
             src/Game
             src/logic
             src/Player

@@ -1,6 +1,6 @@
 #include <iostream>
 #include <memory>
-#include <windows.h>
+#include "platform_console.h"
 
 #include "Player.h"
 #include "Warrior.h"
@@ -41,8 +41,7 @@ void characterSelection(std::unique_ptr<Player>& player) {
 
 int main() {
     // 设置 UTF-8 控制台
-    SetConsoleOutputCP(CP_UTF8);
-    SetConsoleCP(CP_UTF8);
+    configure_console();
 
     std::cout << "欢迎来到冰霜冒险世界！\n";
 
