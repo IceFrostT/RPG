@@ -265,6 +265,7 @@ struct GameStateSnapshot {
     std::vector<std::string> holeForViewer; // 当前行动者看到自己的两张
     std::vector<std::string> community;     // 公牌
     int currentBet{0};       // 本轮目标注
+    int minRaiseSize{0};     // 本轮最小加注幅度
     int minToCall{0};        // 当前行动者需要补齐
     int currentPlayerSeat{-1};
     bool awaitingAction{false};
@@ -302,6 +303,7 @@ public:
         street_ = Street::Preflop;
         community_.clear();
         actionsThisStreet_ = 0;
+        actionsSinceRaise_ = 0;
 
         for (auto &p : players_) if (!p.folded) { p.hole[0]=deck_.deal(); p.hole[1]=deck_.deal(); }
 
@@ -313,6 +315,7 @@ public:
         postBlind(players_[sbSeat], smallBlind_);
         postBlind(players_[bbSeat], bigBlind_);
         currentBet_ = bigBlind_;
+        lastRaiseSize_ = bigBlind_;
 
         currentPlayer_ = nextActiveSeatFrom(bbSeat);
         lastRaiser_   = bbSeat;
@@ -350,6 +353,7 @@ public:
                 p.folded = true;
                 os << p.name << " 弃牌";
                 actionsThisStreet_++;
+                actionsSinceRaise_++;
                 toNextPlayer(true);
                 break;
             case ActionType::CheckCall: {
@@ -359,19 +363,48 @@ public:
                 pot_.add(callAmt);
                 os << p.name << (need>0 ? " 跟注 " : " 过牌 ") << (need>0 ? std::to_string(callAmt) : "");
                 actionsThisStreet_++;
+                actionsSinceRaise_++;
                 toNextPlayer();
                 break;
             }
             case ActionType::Raise: {
-                int minRaise = std::max(20, bigBlind_);
-                int target = std::max(act.amount, currentBet_ + minRaise);
+                int minRaise = minRaiseSize();
                 int needToCall = currentBet_ - p.contributionThisRound;
-                int totalPay = std::min(needToCall + (target - currentBet_), p.stack);
+
+                // 若筹码不足以跟注，视为跟注/全下
+                if (p.stack <= needToCall) {
+                    payFrom(p, needToCall);
+                    pot_.add(needToCall);
+                    actionsThisStreet_++;
+                    actionsSinceRaise_++;
+                    os << p.name << " 全下跟注 " << needToCall;
+                    toNextPlayer();
+                    break;
+                }
+
+                int desiredTarget = std::max(act.amount, currentBet_ + minRaise);
+                int maxReachable = p.contributionThisRound + p.stack;
+                int raiseTo = std::min(desiredTarget, maxReachable);
+                int totalPay = raiseTo - p.contributionThisRound;
                 payFrom(p, totalPay);
                 pot_.add(totalPay);
-                currentBet_ = p.contributionThisRound;
-                lastRaiser_ = currentPlayer_;
-                os << p.name << " 加注到 " << currentBet_;
+
+                int raiseSize = raiseTo - currentBet_;
+                bool legalRaise = raiseSize >= minRaise;
+
+                currentBet_ = std::max(currentBet_, raiseTo);
+
+                if (legalRaise) {
+                    lastRaiseSize_ = raiseSize;
+                    lastRaiser_ = currentPlayer_;
+                    actionsSinceRaise_ = 0;
+                    os << p.name << " 加注到 " << currentBet_;
+                } else {
+                    // 不足最小加注幅度：按跟注/全下处理，不重新开启行动
+                    actionsSinceRaise_++;
+                    os << p.name << " 全下补注到 " << currentBet_;
+                }
+
                 actionsThisStreet_++;
                 toNextPlayer();
                 break;
@@ -401,6 +434,7 @@ public:
         }
 
         s.currentBet = currentBet_;
+        s.minRaiseSize = minRaiseSize();
         if (currentPlayer_>=0)
             s.minToCall = std::max(0, currentBet_ - players_[currentPlayer_].contributionThisRound);
         s.currentPlayerSeat = currentPlayer_;
@@ -414,8 +448,15 @@ public:
     const std::vector<Player_2>& players() const { return players_; }
     const std::vector<Card>& community() const { return community_; }
     Street street() const { return street_; }
-    int potAmount() const { return pot_.amount; }
+        int potAmount() const { return pot_.amount; }
     int currentBet() const { return currentBet_; }
+    int minRaiseSize() const {
+        // 若还没人下注，本轮最小加注额 = 大盲
+        // 若已有下注，则至少要等于上一段有效加注幅度，且不低于大盲
+        return (currentBet_ == 0)
+               ? bigBlind_
+               : std::max(bigBlind_, lastRaiseSize_);
+    }
     int bigBlind() const { return bigBlind_; }
     int smallBlind() const { return smallBlind_; }
     std::string awardString() const { return awardMsg_; }
@@ -450,10 +491,12 @@ private:
     int currentPlayer_{-1};
     int lastRaiser_{-1};
     int currentBet_{0};
+    int lastRaiseSize_{20}; // 上一次有效加注幅度（用于最小加注额）
     bool awaitingAction_{false};
     Street street_{Street::Preflop};
 
     int actionsThisStreet_{0}; // 该街发生的动作数（用于“至少行动过一次再切街”）
+    int actionsSinceRaise_{0};  // 自上次有效加注后已行动的人数
 
     std::function<void(const std::string&)> logger_{};
     std::function<void(const GameStateSnapshot&)> onState_{};
@@ -483,7 +526,7 @@ private:
         double medium = 0.58 - tighten * 0.6; // 轻度进攻阈值
 
         bool shortStack = (p.stack <= bigBlind_ * 4);
-        int minRaise = std::max(20, bigBlind_);
+        int minRaise = minRaiseSize();  // 使用当前局面下的最小加注额
         auto raiseTo = [&](int mult){
             return currentBet_ + std::max(minRaise, mult * minRaise);
         };
@@ -607,6 +650,7 @@ private:
     bool allPlayersMatched() const {
         for (auto &p : players_) {
             if (p.folded) continue;
+            if (p.stack == 0) continue; // 全下玩家不再参与本轮下注匹配
             if (p.contributionThisRound != currentBet_) return false;
         }
         return true;
@@ -617,6 +661,8 @@ private:
         for (auto &p: players_) p.contributionThisRound = 0;
         currentBet_ = 0;
         lastRaiser_ = -1;
+        actionsSinceRaise_ = 0;
+        lastRaiseSize_ = bigBlind_;
 
         switch (street_) {
             case Street::Preflop:
@@ -659,7 +705,10 @@ private:
         if (alive <= 1) { awaitingAction_ = false; showdown(true); return; }
 
         // 若所有未弃牌玩家都与当前注持平 且 “本街所有未弃牌者至少各行动过一次”，则切街
-        if (allPlayersMatched() && actionsThisStreet_ >= alive) {
+        int actionable = 0;
+        for (auto &p : players_) if (canActAtSeat(p.seat)) actionable++;
+
+        if (allPlayersMatched() && actionsSinceRaise_ >= actionable) {
             awaitingAction_ = false;
             if (street_ == Street::River) showdown(false);
             else moveToNextStreet();
@@ -727,6 +776,7 @@ public:
         trajectories_[p.id].push_back(TrajectoryStep{feats, actionIdx});
 
         double winProb = feats[1];
+        int minRaise = g.minRaiseSize();
         int minRaise = std::max(20, g.bigBlind());
         int target = g.currentBet() + minRaise;
         if (winProb > 0.82) target = g.currentBet() + minRaise * 3;
@@ -890,7 +940,7 @@ static Action_2 askUser(const GameStateSnapshot& s){
         case 1: return Action_2(ActionType::Fold,0);
         case 2: return Action_2(ActionType::CheckCall,0);
         case 3: {
-            int minRaiseTo = s.currentBet + std::max(20, s.bigBlind);
+            int minRaiseTo = s.currentBet + s.minRaiseSize;
             std::cout << "加注到（>= " << minRaiseTo << "）: ";
             int tgt=0;
             if(!(std::cin >> tgt)){
