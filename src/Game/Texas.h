@@ -18,7 +18,8 @@ struct TexasDuelResult {
 void runTexasMiniGame();
 
 // 一次性“单手决斗”入口：只打一手，结束立即返回结果
-TexasDuelResult runTexasDuelOneHand();
+// 可自定义双方初始筹码（默认 1000/1000）以便与外部血量联动
+TexasDuelResult runTexasDuelOneHand(int playerChips = 1000, int enemyChips = 1000);
 
 
 #endif // TEXAS_H

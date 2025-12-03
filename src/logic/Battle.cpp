@@ -95,9 +95,12 @@ void Battle::playerTurn() {
         Enemy &target = *enemies[targetIndex - 1];
 
         std::cout << "\n=== 德州扑克决斗开始（盲注10/20，单手） ===\n";
-        TexasDuelResult duel = runTexasDuelOneHand();
+        int playerChips = std::max(1, player.getHP());
+        int enemyChips  = std::max(1, target.getHP());
+        TexasDuelResult duel = runTexasDuelOneHand(playerChips, enemyChips);
 
-        int damage = duel.pot * (duel.playerAllIn ? 2 : 1);
+        int baseDamage = std::min(duel.pot, target.getHP());
+        int damage = baseDamage * (duel.playerAllIn ? 2 : 1);
         if (damage <= 0) damage = 1;
 
         if (duel.playerWon) {
@@ -115,8 +118,11 @@ void Battle::playerTurn() {
                 defeatedCount++;
             }
         } else {
-            std::cout << "你被击败！承受 " << damage << " 点伤害！\n";
-            player.changeHeal(-damage);
+            int selfBase = std::min(duel.pot, player.getHP());
+            int selfDamage = selfBase * (duel.playerAllIn ? 2 : 1);
+            if (selfDamage <= 0) selfDamage = 1;
+            std::cout << "你被击败！承受 " << selfDamage << " 点伤害！\n";
+            player.changeHeal(-selfDamage);
         }
     } else {
         std::cout << "输入无效，默认攻击第一个敌人！" << std::endl;
