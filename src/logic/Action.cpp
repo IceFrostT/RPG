@@ -7,11 +7,13 @@
 #include "Texas.h"
 #include <thread>
 #include <chrono>
+#include "ItemLibrary.h"
 
 Action::Action(Player& p, Inventory& inv)
     : player(p), inventory(inv),
       weaponShop(weaponPool.getItems()),
       potionShop(potionPool.getItems()),
+      armorShop(armorPool.getItems()),
       miscShop(miscPool.getItems()) {}
 
 void Action::showMenu() {
@@ -72,6 +74,7 @@ void Action::rest() {
     int heal = player.getMaxHP() / 2;
     int restoreMP = player.getMaxMP() / 2;
     player.changeHeal(heal);
+    player.restoreMP(restoreMP);
     std::cout << "你得到了休息，恢复了 " << heal << "血量和 " << restoreMP << "蓝量\n";
 }
 
@@ -211,8 +214,9 @@ void Action::shopInterface() {
     do {
         std::cout << "\n=== 商店选择 ===\n";
         std::cout << "1. 武器商店\n";
-        std::cout << "2. 药水商店\n";
-        std::cout << "3. 其他商店\n";
+        std::cout << "2. 防具商店\n";
+        std::cout << "3. 药水商店\n";
+        std::cout << "4. 其他商店\n";
         std::cout << "0. 退出\n";
         std::cout << "请选择商店: ";
         std::cin >> shopChoice;
@@ -220,8 +224,9 @@ void Action::shopInterface() {
         Shop* currentShop = nullptr;
         switch(shopChoice) {
             case 1: currentShop = &weaponShop; break;
-            case 2: currentShop = &potionShop; break;
-            case 3: currentShop = &miscShop; break;
+            case 2: currentShop = &armorShop; break;
+            case 3: currentShop = &potionShop; break;
+            case 4: currentShop = &miscShop; break;
             case 0: return;
             default: std::cout << "Invalid choice\n"; continue;
         }
@@ -274,10 +279,17 @@ void Action::lottery() {
     std::cout << "抽奖中...\n";
 
     int r = Utils::randInt(1, 100);
+    auto addFromLibrary = [&](const std::string &name, const Item &fallback) {
+        if (const auto *def = ItemLibrary::findDefinitionByName(name)) {
+            inventory.addItem(makeItem(*def));
+        } else {
+            inventory.addItem(fallback);
+        }
+    };
+
     if(r <= 5) {
         std::cout << "恭喜!你获得了传说级的物品\n";
-        Item legendaryItem("传说戒指", ItemType::Other, 1000, std::make_unique<HealEffect>(100));
-        inventory.addItem(legendaryItem);
+        addFromLibrary("雷霆战槌", Item("传说戒指", ItemType::Other, 1000, std::make_unique<HealEffect>(100)));
     } else if(r <= 20) {
         std::cout << "好耶!是珍惜物品\n";
         Item rareItem = weaponPool.getRandomItem();
@@ -288,8 +300,7 @@ void Action::lottery() {
         player.addGold(goldWon);
     } else {
         std::cout << "下次一定.\n";
-        Item consolationItem = potionPool.getRandomItem();
-        inventory.addItem(consolationItem);
+        addFromLibrary("法力药水", potionPool.getRandomItem());
     }
 }
 

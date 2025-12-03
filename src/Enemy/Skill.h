@@ -50,16 +50,33 @@ public:
 
 //==================== 爪击 ====================
 class Wolf : public Skill {
-    public:
+public:
     Wolf();
     std::unique_ptr<Enemy> use(Player& target) override;
     std::unique_ptr<Skill> clone() const override;
 };
+
 //==================== 野蛮冲撞 ====================
 class GOGOGO : public Skill {
 public:
     GOGOGO();
     std::unique_ptr<Enemy> use(Player& target) override;
+    std::unique_ptr<Skill> clone() const override;
+};
+
+//==================== 削甲 ====================
+class ArmorBreak : public Skill {
+public:
+    ArmorBreak();
+    std::unique_ptr<Enemy> use(Player &target) override;
+    std::unique_ptr<Skill> clone() const override;
+};
+
+//==================== 吸魔 ====================
+class ManaDrain : public Skill {
+public:
+    ManaDrain();
+    std::unique_ptr<Enemy> use(Player &target) override;
     std::unique_ptr<Skill> clone() const override;
 };
 

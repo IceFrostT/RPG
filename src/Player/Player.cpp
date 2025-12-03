@@ -6,7 +6,7 @@
 #include <iostream>
 
 Player::Player(const std::string& n, int health)
-    : name(n), hp(health), maxHP(health), damage(0), baseDamage(0), bonusDamage(0),
+    : name(n), hp(health), maxHP(health), damage(0), baseDamage(0), bonusDamage(0), bonusDefense(0),
       exp(0), level(1), MP(10), maxMP(10), STR(15), INT(15), DEX(15), expEff(1.0),
       defense(2), hitRate(5), hitDamage(10), MPDamage(5), gold(100) {
     calculateDerivedStats();
@@ -57,6 +57,18 @@ void Player::changeDamage(int delta) {
     damage = baseDamage + bonusDamage;
 }
 
+void Player::changeDefense(int defense_amount) {
+    bonusDefense += defense_amount;
+    defense = static_cast<int>(DEX * 0.2) + bonusDefense;
+    if (defense < 0) defense = 0;
+}
+
+void Player::restoreMP(int amount) {
+    MP += amount;
+    if (MP > maxMP) MP = maxMP;
+    if (MP < 0) MP = 0;
+}
+
 void Player::gainExp(int exp_amount) {
     int actualExp = static_cast<int>(exp_amount * expEff);
     exp += actualExp;
@@ -91,7 +103,7 @@ void Player::calculateDerivedStats() {
     maxHP = STR * 1;
     if (hp > maxHP) hp = maxHP;
     baseDamage = STR * 0.5;
-    defense = DEX * 0.2;
+    defense = static_cast<int>(DEX * 0.2) + bonusDefense;
     hitRate = DEX * 0.5;
     hitDamage = DEX * 1;
     maxMP = 10 + INT;

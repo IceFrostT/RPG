@@ -29,6 +29,12 @@ public:
     void initializeDefaultItems() override;  // Override the virtual function
 };
 
+class ArmorPool : public ItemPool {
+public:
+    ArmorPool();
+    void initializeDefaultItems() override;
+};
+
 class MiscPool : public ItemPool {
 public:
     MiscPool();

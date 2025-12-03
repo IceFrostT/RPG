@@ -60,6 +60,10 @@ PotionShop::PotionShop(const std::vector<Item>& pool) {
     initItemsFromPool(pool, 5);
 }
 
+ArmorShop::ArmorShop(const std::vector<Item>& pool) {
+    initItemsFromPool(pool, 5);
+}
+
 MiscShop::MiscShop(const std::vector<Item>& pool) {
     initItemsFromPool(pool, 5);
 }

@@ -20,3 +20,11 @@ std::unique_ptr<Skill> SkillPool::getBossSkill() {
     return std::make_unique<GOGOGO>();
 }
 
+std::unique_ptr<Skill> SkillPool::getAssassinSkill() {
+    return std::make_unique<ArmorBreak>();
+}
+
+std::unique_ptr<Skill> SkillPool::getMageSkill() {
+    return std::make_unique<ManaDrain>();
+}
+
