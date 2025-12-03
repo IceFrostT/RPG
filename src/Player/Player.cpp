@@ -69,6 +69,16 @@ void Player::restoreMP(int amount) {
     if (MP < 0) MP = 0;
 }
 
+bool Player::spendMP(int amount) {
+    if (amount <= 0) return true;
+    if (MP < amount) {
+        std::cout << name << " 的法力不足，至少需要 " << amount << " 点MP!\n";
+        return false;
+    }
+    MP -= amount;
+    return true;
+}
+
 void Player::gainExp(int exp_amount) {
     int actualExp = static_cast<int>(exp_amount * expEff);
     exp += actualExp;
@@ -151,13 +161,11 @@ void Player::attack(Enemy& enemy) {
 }
 
 int Player::castSpell(Enemy& enemy) {
-    if (MP <= 0) {
-        std::cout << "蓝量不足!\n";
-        return 0;
-    }
-    int dmg = MPDamage;
-    MP--;
-    std::cout << name << " 法术造成 " << dmg << " 伤害\n";
+    const int cost = 2;
+    if (!spendMP(cost)) return 0;
+    int dmg = MPDamage + INT / 4;
+    std::cout << name << " 释放基础法术，对 " << enemy.getName()
+              << " 造成 " << dmg << " 伤害 (消耗" << cost << " MP)\n";
     enemy.takeDamage(dmg);
     return dmg;
 }

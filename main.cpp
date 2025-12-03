@@ -5,6 +5,7 @@
 #include "Player.h"
 #include "Warrior.h"
 #include "Mage.h"
+#include "Assassin.h"
 #include "Item.h"
 #include "Inventory.h"
 #include "ItemLibrary.h"
@@ -12,7 +13,7 @@
 
 void characterSelection(std::unique_ptr<Player>& player) {
     std::cout << "=== 创建角色 ===\n";
-    std::cout << "选择职业:\n1. 战士\n2. 魔法师\n3. 冒险者\n";
+    std::cout << "选择职业:\n1. 战士\n2. 魔法师\n3. 冒险者\n4. 刺客\n";
 
     int choice;
     std::string name;
@@ -30,6 +31,10 @@ void characterSelection(std::unique_ptr<Player>& player) {
         case 2:
             player = std::make_unique<Mage>(name);
             std::cout << "创建魔法师: " << name << "\n";
+            break;
+        case 4:
+            player = std::make_unique<Assassin>(name);
+            std::cout << "创建刺客: " << name << "\n";
             break;
         default:
             player = std::make_unique<Player>(name, 100);

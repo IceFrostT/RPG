@@ -57,7 +57,17 @@ void Battle::playerTurn() {
         enemies[i]->display();
     }
 
-    std::cout << "选择操作:\n1. 攻击\n2. 治疗(+20HP)\n3. 德州扑克决斗（对目标造成/承受=底池伤害；All-in 翻倍）\n> ";
+    auto handleDefeat = [&](size_t index) {
+        if (!enemies[index]->isDead()) return;
+        std::cout << enemies[index]->getName() << " 被击败！\n";
+        for (auto &item: enemies[index]->getDeathDrop()) {
+            player.getInventory().addItem(item);
+            std::cout << "掉落了 " << item.getName() << "！\n";
+        }
+        defeatedCount++;
+    };
+
+    std::cout << "选择操作:\n1. 攻击\n2. 治疗(+20HP)\n3. 德州扑克决斗（对目标造成/承受=底池伤害；All-in 翻倍）\n4. 施放技能/法术(消耗MP)\n> ";
     int choice;
     std::cin >> choice;
 
@@ -74,16 +84,7 @@ void Battle::playerTurn() {
         if (targetIndex < 1 || targetIndex > (int) enemies.size()) targetIndex = 1;
 
         player.attack(*enemies[targetIndex - 1]);
-        if (enemies[targetIndex - 1]->isDead()) {
-            std::cout << enemies[targetIndex - 1]->getName() << " 被击败！\n";
-
-            // ✅ 当场掉落物品
-            for (auto &item: enemies[targetIndex - 1]->getDeathDrop()) {
-                player.getInventory().addItem(item);
-                std::cout << "掉落了 " << item.getName() << "！\n";
-            }
-            defeatedCount++;
-        }
+        handleDefeat(static_cast<size_t>(targetIndex - 1));
     } else if (choice == 2) {
         player.changeHeal(20);
         std::cout << player.getName() << " 恢复了 20 点 HP！" << std::endl;
@@ -124,17 +125,19 @@ void Battle::playerTurn() {
             std::cout << "你被击败！承受 " << selfDamage << " 点伤害！\n";
             player.changeHeal(-selfDamage);
         }
+    } else if (choice == 4) {
+        std::cout << "选择施法目标编号: ";
+        int targetIndex;
+        std::cin >> targetIndex;
+        if (targetIndex < 1 || targetIndex > (int) enemies.size()) targetIndex = 1;
+        int dealt = player.castSpell(*enemies[targetIndex - 1]);
+        if (dealt > 0) {
+            handleDefeat(static_cast<size_t>(targetIndex - 1));
+        }
     } else {
         std::cout << "输入无效，默认攻击第一个敌人！" << std::endl;
         player.attack(*enemies[0]);
-        if (enemies[0]->isDead()) {
-            std::cout << enemies[0]->getName() << " 被击败！\n";
-            for (auto &item: enemies[0]->getDeathDrop()) {
-                player.getInventory().addItem(item);
-                std::cout << "掉落了 " << item.getName() << "！\n";
-            }
-            defeatedCount++;
-        }
+        handleDefeat(0);
     }
 
     // ✅ 攻击回合结束后清理死亡敌人

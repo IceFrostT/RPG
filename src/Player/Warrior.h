@@ -9,6 +9,7 @@ public:
     void display() const override;
     void levelUp() override;
     void attack(Enemy& enemy) override;
+    int castSpell(Enemy& enemy) override;
 };
 
 #endif //RPG_WARRIOR_H
