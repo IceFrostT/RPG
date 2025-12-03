@@ -448,9 +448,15 @@ public:
     const std::vector<Player_2>& players() const { return players_; }
     const std::vector<Card>& community() const { return community_; }
     Street street() const { return street_; }
-    int potAmount() const { return pot_.amount; }
+        int potAmount() const { return pot_.amount; }
     int currentBet() const { return currentBet_; }
-    int minRaiseSize() const { return (currentBet_==0) ? bigBlind_ : std::max(bigBlind_, lastRaiseSize_); }
+    int minRaiseSize() const {
+        // 若还没人下注，本轮最小加注额 = 大盲
+        // 若已有下注，则至少要等于上一段有效加注幅度，且不低于大盲
+        return (currentBet_ == 0)
+               ? bigBlind_
+               : std::max(bigBlind_, lastRaiseSize_);
+    }
     int bigBlind() const { return bigBlind_; }
     int smallBlind() const { return smallBlind_; }
     std::string awardString() const { return awardMsg_; }
@@ -520,7 +526,7 @@ private:
         double medium = 0.58 - tighten * 0.6; // 轻度进攻阈值
 
         bool shortStack = (p.stack <= bigBlind_ * 4);
-        int minRaise = minRaiseSize();
+        int minRaise = minRaiseSize();  // 使用当前局面下的最小加注额
         auto raiseTo = [&](int mult){
             return currentBet_ + std::max(minRaise, mult * minRaise);
         };
@@ -771,6 +777,7 @@ public:
 
         double winProb = feats[1];
         int minRaise = g.minRaiseSize();
+        int minRaise = std::max(20, g.bigBlind());
         int target = g.currentBet() + minRaise;
         if (winProb > 0.82) target = g.currentBet() + minRaise * 3;
         else if (winProb > 0.68) target = g.currentBet() + minRaise * 2;
