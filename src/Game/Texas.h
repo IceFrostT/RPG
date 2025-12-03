@@ -21,5 +21,8 @@ void runTexasMiniGame();
 // 可自定义双方初始筹码（默认 1000/1000）以便与外部血量联动
 TexasDuelResult runTexasDuelOneHand(int playerChips = 1000, int enemyChips = 1000);
 
+// 自博弈强化学习训练入口（命令行可直接调用以更新策略权重）
+void runTexasSelfPlayTraining(int episodes = 10, int handsPerEpisode = 80);
+
 
 #endif // TEXAS_H
