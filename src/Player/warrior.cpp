@@ -1,4 +1,4 @@
-#include "Warrior.h"
+#include "warrior.h"
 #include "../Enemy/Enemy.h"
 #include "Utils.h"
 #include <iostream>

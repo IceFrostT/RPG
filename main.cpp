@@ -1,9 +1,11 @@
 #include <iostream>
 #include <memory>
+#ifdef _WIN32
 #include <windows.h>
+#endif
 
 #include "Player.h"
-#include "Warrior.h"
+#include "warrior.h"
 #include "Mage.h"
 #include "Item.h"
 #include "Inventory.h"
@@ -40,9 +42,11 @@ void characterSelection(std::unique_ptr<Player>& player) {
 }
 
 int main() {
-    // 设置 UTF-8 控制台
+    // 设置 UTF-8 控制台（仅在 Windows 上可用）
+#ifdef _WIN32
     SetConsoleOutputCP(CP_UTF8);
     SetConsoleCP(CP_UTF8);
+#endif
 
     std::cout << "欢迎来到冰霜冒险世界！\n";
 
