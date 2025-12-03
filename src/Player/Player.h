@@ -87,6 +87,7 @@ public:
     void takeDamage(int damage_amount);
     virtual void attack(Enemy &enemy);
     virtual int castSpell(Enemy &enemy); // 法术攻击
+    bool spendMP(int amount);            // 消耗法力值
 
     // 遗物
     void addRelic(std::unique_ptr<Relic> relic);   //添加遗物时，直接生效的遗物

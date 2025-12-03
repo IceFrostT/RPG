@@ -5,8 +5,8 @@
 
 Mage::Mage(const std::string& n) : Player(n, 80) {
     STR += 2;
-    DEX += 3;
-    INT += 8; // Mages have high intelligence
+    DEX += 2;
+    INT += 10; // 法师拥有更高的法力上限与法伤
     calculateDerivedStats();
 }
 
@@ -23,28 +23,28 @@ void Mage::levelUp() {
     level++;
     STR += 1;
     DEX += 2;
-    INT += 4; // Mages gain more intelligence per level
+    INT += 5; // 法师每级提升更多智力
     calculateDerivedStats();
     std::cout << name << " leveled up to Mage Level " << level << "!\n";
 }
 
 int Mage::castSpell(Enemy& enemy) {
-    if (MP <= 0) {
-        std::cout << "法力值不足！\n";
-        return 0;
-    }
-    
-    int baseDamage = MPDamage + INT / 2; // Mages do more spell damage
+    const int cost = 4;
+    if (!spendMP(cost)) return 0;
+
+    int baseDamage = MPDamage + INT; // 法师更依赖智力与法伤
     int critRoll = Utils::randInt(0, 100);
     int dmg = baseDamage;
-    
-    if (critRoll < 15) { // Mages have higher crit chance for spells
-        dmg = static_cast<int>(dmg * 1.5);
-        std::cout << "Spell critical! ";
+
+    if (critRoll < 25) { // 法术爆裂触发
+        dmg = static_cast<int>(dmg * 1.6);
+        std::cout << "元素共鸣! ";
     }
-    
-    MP -= 2; // Mages use more MP but do more damage
-    std::cout << name << " casts a powerful spell for " << dmg << " damage\n";
+
+    std::cout << name << " 引导奥术冲击，对 " << enemy.getName()
+              << " 造成 " << dmg << " 法术伤害 (消耗" << cost << " MP)\n";
+    restoreMP(1); // 法术余波小幅回蓝
+    std::cout << "奥术回响为 " << name << " 恢复 1 点MP。\n";
     enemy.takeDamage(dmg);
     return dmg;
 }
