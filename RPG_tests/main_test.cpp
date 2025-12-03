@@ -63,8 +63,10 @@ static void print_header(const std::string& title) {
 }
 
 int main() {
-    // 为了测试快速且可复现：设置种子与采样数    // 设置 UTF-8 控制台
+    // 设置 UTF-8 控制台
     configure_console();
+
+    // 为了测试快速且可复现：设置种子与采样数
     set_env("TEXAS_SEED", "1234");    // 固定 RNG
     set_env("TEXAS_SAMPLES", "200");  // 适中采样（200~400 都可）
 

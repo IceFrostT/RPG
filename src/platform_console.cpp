@@ -8,5 +8,6 @@ void configure_console() {
 }
 #else
 #include <clocale>
-void configure_console() { std::setlocale(LC_ALL, ""); }
+
+void configure_console() { ::setlocale(LC_ALL, ""); }
 #endif
