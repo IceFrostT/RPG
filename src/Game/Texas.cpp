@@ -777,7 +777,6 @@ public:
 
         double winProb = feats[1];
         int minRaise = g.minRaiseSize();
-        int minRaise = std::max(20, g.bigBlind());
         int target = g.currentBet() + minRaise;
         if (winProb > 0.82) target = g.currentBet() + minRaise * 3;
         else if (winProb > 0.68) target = g.currentBet() + minRaise * 2;
