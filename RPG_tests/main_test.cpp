@@ -11,7 +11,8 @@
 #include <sstream>
 #include <string>
 #include <vector>
-#include<windows.h>
+
+#include "platform_console.h"
 // ----------- 跨平台设置环境变量（可复现） -----------
 static void set_env(const char* key, const char* val) {
 #if defined(_WIN32)
@@ -63,8 +64,7 @@ static void print_header(const std::string& title) {
 
 int main() {
     // 为了测试快速且可复现：设置种子与采样数    // 设置 UTF-8 控制台
-    SetConsoleOutputCP(CP_UTF8);
-    SetConsoleCP(CP_UTF8);
+    configure_console();
     set_env("TEXAS_SEED", "1234");    // 固定 RNG
     set_env("TEXAS_SAMPLES", "200");  // 适中采样（200~400 都可）
 
