@@ -21,6 +21,7 @@ protected:
     int damage;       // 总伤害
     int baseDamage;   // 升级改变的基础伤害
     int bonusDamage;  // 其他改变增加的伤害
+    int bonusDefense; // 临时防御加成
     int exp;          // 当前经验
     int level;        // 等级
     int MP;           // 法力上限
@@ -71,6 +72,8 @@ public:
     // 改变属性
     void changeHeal(int heal_amount);
     void changeDamage(int damage_amount);
+    void changeDefense(int defense_amount);
+    void restoreMP(int amount);
     void gainExp(int exp_amount);
     virtual void levelUp();
     void allocatePoints(int strPoints, int intPoints, int dexPoints);

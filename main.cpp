@@ -7,6 +7,7 @@
 #include "Mage.h"
 #include "Item.h"
 #include "Inventory.h"
+#include "ItemLibrary.h"
 #include "Action.h"
 
 void characterSelection(std::unique_ptr<Player>& player) {
@@ -49,9 +50,9 @@ int main() {
     characterSelection(player);
 
     // 给玩家初始物品，直接加到玩家的背包
-    player->getInventory().addItem(Item("治疗药水", ItemType::Potion, 25, std::make_unique<HealEffect>(20), false));
-    player->getInventory().addItem(Item("智慧之刃", ItemType::Weapon, 75, std::make_unique<AttackBoostEffect>(5), false));
-    player->getInventory().addItem(Item("三相之力",ItemType::Weapon,0,std::make_unique<addSIDEffect>(10,5,5),false));
+    for (const auto &starter : ItemLibrary::starterKit()) {
+        player->getInventory().addItem(makeItem(starter));
+    }
 
     std::cout << "\n你获得了一些基础物资!\n";
     player->getInventory().showInventory();

@@ -1,5 +1,6 @@
 #include "ItemPool.h"
 #include "Utils.h"
+#include "ItemLibrary.h"
 #include <memory>
 
 ItemPool::ItemPool() {
@@ -32,11 +33,9 @@ WeaponPool::WeaponPool() {
 
 void WeaponPool::initializeDefaultItems() {
     items.clear();  // Now accessible because items is protected
-    addItem(Item("铁剑", ItemType::Weapon, 100, std::make_unique<AttackBoostEffect>(5)));
-    addItem(Item("大剑", ItemType::Weapon, 200, std::make_unique<AttackBoostEffect>(10)));
-    addItem(Item("魔法剑", ItemType::Weapon, 150, std::make_unique<AttackBoostEffect>(7)));
-    addItem(Item("大斧", ItemType::Weapon, 180, std::make_unique<AttackBoostEffect>(12)));
-    addItem(Item("小斧", ItemType::Weapon, 120, std::make_unique<AttackBoostEffect>(6)));
+    for (const auto &definition : ItemLibrary::weaponDefinitions()) {
+        addItem(makeItem(definition));
+    }
 }
 
 PotionPool::PotionPool() {
@@ -45,11 +44,9 @@ PotionPool::PotionPool() {
 
 void PotionPool::initializeDefaultItems() {
     items.clear();  // Now accessible because items is protected
-    addItem(Item("治疗药水", ItemType::Potion, 50, std::make_unique<HealEffect>(30)));
-    addItem(Item("强效治疗药水", ItemType::Potion, 100, std::make_unique<HealEffect>(60)));
-    addItem(Item("超级治疗药水", ItemType::Potion, 150, std::make_unique<HealEffect>(100)));
-    addItem(Item("小药水", ItemType::Potion, 40, std::make_unique<HealEffect>(20)));
-    addItem(Item("中等药水", ItemType::Potion, 45, std::make_unique<HealEffect>(25)));
+    for (const auto &definition : ItemLibrary::potionDefinitions()) {
+        addItem(makeItem(definition));
+    }
 }
 
 MiscPool::MiscPool() {
@@ -58,9 +55,18 @@ MiscPool::MiscPool() {
 
 void MiscPool::initializeDefaultItems() {
     items.clear();  // Now accessible because items is protected
-    addItem(Item("幸运硬币", ItemType::Other, 25));
-    addItem(Item("上古卷轴", ItemType::Material, 75,nullptr,true));
-    addItem(Item("Gem Stone", ItemType::Material, 120));
-    addItem(Item("Magic Crystal", ItemType::Material, 200));
-    addItem(Item("Rope", ItemType::Other, 15));
+    for (const auto &definition : ItemLibrary::miscDefinitions()) {
+        addItem(makeItem(definition));
+    }
+}
+
+ArmorPool::ArmorPool() {
+    initializeDefaultItems();
+}
+
+void ArmorPool::initializeDefaultItems() {
+    items.clear();
+    for (const auto &definition : ItemLibrary::armorDefinitions()) {
+        addItem(makeItem(definition));
+    }
 }

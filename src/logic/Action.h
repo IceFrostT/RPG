@@ -17,10 +17,12 @@ private:
     
     WeaponPool weaponPool;
     PotionPool potionPool;
+    ArmorPool armorPool;
     MiscPool miscPool;
-    
+
     WeaponShop weaponShop;
     PotionShop potionShop;
+    ArmorShop armorShop;
     MiscShop miscShop;
 
     RelicPool relicPool;

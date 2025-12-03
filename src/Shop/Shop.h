@@ -32,6 +32,11 @@ public:
     explicit PotionShop(const std::vector<Item>& pool);
 };
 
+class ArmorShop : public Shop {
+public:
+    explicit ArmorShop(const std::vector<Item>& pool);
+};
+
 class MiscShop : public Shop {
 public:
     explicit MiscShop(const std::vector<Item>& pool);

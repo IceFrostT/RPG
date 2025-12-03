@@ -6,6 +6,10 @@
 #include "Player.h"
 #include "Enemy.h"
 
+namespace {
+    constexpr double kDefaultProb = 0.5;
+}
+
 //==================== Skill 基类 ====================
 Skill::Skill(const std::string& n, const std::string& desc,double prob)
     : name(n), description(desc),probability(prob) {}
@@ -14,11 +18,9 @@ std::string Skill::getName() const { return name; }
 std::string Skill::getDescription() const { return description; }
 double Skill::getProbability() const { return probability; }
 
-double prob = 0.5;
-
 //==================== HeavyStrike ====================
 HeavyStrike::HeavyStrike()
-    : Skill("重击", "无视护甲的伤害",prob) {}
+    : Skill("重击", "无视护甲的伤害",kDefaultProb) {}
 
 std::unique_ptr<Enemy> HeavyStrike::use(Player& target) {
     std::cout << "敌人使用了【" << name << "】："
@@ -33,7 +35,7 @@ std::unique_ptr<Skill> HeavyStrike::clone() const {
 
 //==================== Split ====================
 Split::Split()
-    : Skill("召唤", "召唤小史莱姆",prob) {}
+    : Skill("召唤", "召唤小史莱姆",kDefaultProb) {}
 
 std::unique_ptr<Enemy> Split::use(Player& target) {
     std::cout << "敌人使用了【" << name << "】："
@@ -67,6 +69,7 @@ std::unique_ptr<Enemy> Wolf::use(Player& target) {
 std::unique_ptr<Skill> Wolf::clone() const {
     return std::make_unique<Wolf>(*this);
 }
+
 //==================== 野蛮冲撞 ====================
 GOGOGO::GOGOGO()
     : Skill("野蛮冲撞","够够够，出发咯！",0.5){}
@@ -77,6 +80,37 @@ std::unique_ptr<Enemy> GOGOGO::use(Player& target) {
     target.takeDamage(100);
     return nullptr;
 }
+
 std::unique_ptr<Skill> GOGOGO::clone() const {
     return std::make_unique<GOGOGO>(*this);
+}
+
+//==================== 削甲 ====================
+ArmorBreak::ArmorBreak()
+    : Skill("削甲", "降低玩家护甲并造成伤害", 0.45) {}
+
+std::unique_ptr<Enemy> ArmorBreak::use(Player &target) {
+    std::cout << "敌人使用了【" << name << "】：" << description << std::endl;
+    target.takeDamage(12);
+    target.changeDefense(-3);
+    return nullptr;
+}
+
+std::unique_ptr<Skill> ArmorBreak::clone() const {
+    return std::make_unique<ArmorBreak>(*this);
+}
+
+//==================== 吸魔 ====================
+ManaDrain::ManaDrain()
+    : Skill("吸魔", "汲取玩家的法力并造成小量伤害", 0.35) {}
+
+std::unique_ptr<Enemy> ManaDrain::use(Player &target) {
+    std::cout << "敌人使用了【" << name << "】：" << description << std::endl;
+    target.restoreMP(-12);
+    target.takeDamage(8);
+    return nullptr;
+}
+
+std::unique_ptr<Skill> ManaDrain::clone() const {
+    return std::make_unique<ManaDrain>(*this);
 }
