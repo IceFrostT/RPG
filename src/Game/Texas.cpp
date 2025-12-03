@@ -768,14 +768,24 @@ void runTexasMiniGame() {
 }
 
 // -------------------- RPG 联动：打一手就返回 --------------------
-TexasDuelResult runTexasDuelOneHand() {
+TexasDuelResult runTexasDuelOneHand(int playerChips, int enemyChips) {
+    int playerStack = std::max(1, playerChips);
+    int enemyStack  = std::max(1, enemyChips);
+
+    int smallBlind = 10, bigBlind = 20;
+    int effectiveMinStack = std::min(playerStack, enemyStack);
+    if (effectiveMinStack < bigBlind) {
+        smallBlind = std::max(1, effectiveMinStack / 4);
+        bigBlind   = std::max(2, smallBlind * 2);
+    }
+
     Game g(2);
-    int humanId = g.addPlayer("你", 1000, false);
-    g.addPlayer("BotBob", 1000, true);
+    int humanId = g.addPlayer("你", playerStack, false);
+    g.addPlayer("BotBob", enemyStack, true);
 
     bool humanAllIn = false;
 
-    g.setBlinds(10, 20);
+    g.setBlinds(smallBlind, bigBlind);
     g.startHand();
 
     // 决斗内不需要交互（测试可设 TEXAS_SEED/TEXAS_SAMPLES 控制稳定性）
@@ -811,7 +821,7 @@ TexasDuelResult runTexasDuelOneHand() {
 
     TexasDuelResult res;
     res.pot         = fin.pot;
-    res.playerWon   = (humanSeat>=0 && fin.stacks[humanSeat] > 1000);
+    res.playerWon   = (humanSeat>=0 && fin.stacks[humanSeat] > playerStack);
     res.playerAllIn = humanAllIn;
     return res;
 }
