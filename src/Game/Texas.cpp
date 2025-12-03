@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <array>
 #include <chrono>
+#include <cmath>
 #include <cstdlib>
 #include <functional>
 #include <iostream>
@@ -264,6 +265,7 @@ struct GameStateSnapshot {
     std::vector<std::string> holeForViewer; // 当前行动者看到自己的两张
     std::vector<std::string> community;     // 公牌
     int currentBet{0};       // 本轮目标注
+    int minRaiseSize{0};     // 本轮最小加注幅度
     int minToCall{0};        // 当前行动者需要补齐
     int currentPlayerSeat{-1};
     bool awaitingAction{false};
@@ -278,6 +280,7 @@ public:
 
     void setLogger(std::function<void(const std::string&)> fn){ logger_ = std::move(fn); }
     void setOnStateChanged(std::function<void(const GameStateSnapshot&)> fn){ onState_ = std::move(fn); }
+    void setBotPolicy(std::function<Action_2(const Game&, const Player_2&, int)> fn){ botPolicy_ = std::move(fn); }
 
     int addPlayer(const std::string& name, int buyin, bool isAI){
         if ((int)players_.size() >= seats_) return -1;
@@ -300,6 +303,7 @@ public:
         street_ = Street::Preflop;
         community_.clear();
         actionsThisStreet_ = 0;
+        actionsSinceRaise_ = 0;
 
         for (auto &p : players_) if (!p.folded) { p.hole[0]=deck_.deal(); p.hole[1]=deck_.deal(); }
 
@@ -311,6 +315,7 @@ public:
         postBlind(players_[sbSeat], smallBlind_);
         postBlind(players_[bbSeat], bigBlind_);
         currentBet_ = bigBlind_;
+        lastRaiseSize_ = bigBlind_;
 
         currentPlayer_ = nextActiveSeatFrom(bbSeat);
         lastRaiser_   = bbSeat;
@@ -328,51 +333,9 @@ public:
         int need = currentBet_ - p.contributionThisRound;
 
         if (p.isAI) {
-            // ===== Bob AI：胜率 + 赔率 =====
-            int samples = 400;
-            if (const char* s = std::getenv("TEXAS_SAMPLES")) {
-                try { samples = std::max(50, std::min(2000, (int)std::strtol(s,nullptr,10))); } catch(...) {}
-            }
-            std::vector<Card> knownBoard = community_;
-            double wp = estimateWinProb(p.hole, knownBoard, samples); // 0..1
-
-            double pot = (double)pot_.amount;
-            double breakeven = (need>0) ? ((double)need / (pot + need)) : 0.0;
-
-            int minRaise = std::max(20, bigBlind_);
-            auto makeRaiseTo = [&](int steps){
-                return currentBet_ + std::max(minRaise, steps*minRaise);
-            };
-
-            Action_2 a;
-            if (need <= 0) {
-                if (wp > 0.75) {
-                    if (wp > 0.90 && randPct(20)) a = Action_2(ActionType::Raise, 1<<30);
-                    else                          a = Action_2(ActionType::Raise, makeRaiseTo(3));
-                } else if (wp > 0.60) {
-                    a = Action_2(ActionType::Raise, makeRaiseTo(1));
-                } else {
-                    a = randPct(10) ? Action_2(ActionType::Raise, makeRaiseTo(1))
-                                    : Action_2(ActionType::CheckCall, 0);
-                }
-            } else {
-                if (p.stack <= need) {
-                    a = (wp >= breakeven + 0.05) ? Action_2(ActionType::CheckCall, 0)
-                                                 : Action_2(ActionType::Fold, 0);
-                } else {
-                    if (wp + 0.02 < breakeven) {
-                        a = Action_2(ActionType::Fold, 0);
-                    } else if (wp > std::max(0.66, breakeven + 0.15)) {
-                        if (wp > 0.90 && randPct(15)) a = Action_2(ActionType::Raise, 1<<30);
-                        else if (wp > 0.80)           a = Action_2(ActionType::Raise, makeRaiseTo(3));
-                        else                           a = Action_2(ActionType::Raise, makeRaiseTo(1));
-                    } else {
-                        a = Action_2(ActionType::CheckCall, 0);
-                    }
-                }
-            }
-
-            submitAction(p.id, a);
+            Action_2 botAct = botPolicy_ ? botPolicy_(*this, p, need)
+                                         : defaultBotAction(p, need);
+            submitAction(p.id, botAct);
         } else {
             return; // 人类玩家在外层 UI 提交
         }
@@ -390,6 +353,7 @@ public:
                 p.folded = true;
                 os << p.name << " 弃牌";
                 actionsThisStreet_++;
+                actionsSinceRaise_++;
                 toNextPlayer(true);
                 break;
             case ActionType::CheckCall: {
@@ -399,19 +363,48 @@ public:
                 pot_.add(callAmt);
                 os << p.name << (need>0 ? " 跟注 " : " 过牌 ") << (need>0 ? std::to_string(callAmt) : "");
                 actionsThisStreet_++;
+                actionsSinceRaise_++;
                 toNextPlayer();
                 break;
             }
             case ActionType::Raise: {
-                int minRaise = std::max(20, bigBlind_);
-                int target = std::max(act.amount, currentBet_ + minRaise);
+                int minRaise = minRaiseSize();
                 int needToCall = currentBet_ - p.contributionThisRound;
-                int totalPay = std::min(needToCall + (target - currentBet_), p.stack);
+
+                // 若筹码不足以跟注，视为跟注/全下
+                if (p.stack <= needToCall) {
+                    payFrom(p, needToCall);
+                    pot_.add(needToCall);
+                    actionsThisStreet_++;
+                    actionsSinceRaise_++;
+                    os << p.name << " 全下跟注 " << needToCall;
+                    toNextPlayer();
+                    break;
+                }
+
+                int desiredTarget = std::max(act.amount, currentBet_ + minRaise);
+                int maxReachable = p.contributionThisRound + p.stack;
+                int raiseTo = std::min(desiredTarget, maxReachable);
+                int totalPay = raiseTo - p.contributionThisRound;
                 payFrom(p, totalPay);
                 pot_.add(totalPay);
-                currentBet_ = p.contributionThisRound;
-                lastRaiser_ = currentPlayer_;
-                os << p.name << " 加注到 " << currentBet_;
+
+                int raiseSize = raiseTo - currentBet_;
+                bool legalRaise = raiseSize >= minRaise;
+
+                currentBet_ = std::max(currentBet_, raiseTo);
+
+                if (legalRaise) {
+                    lastRaiseSize_ = raiseSize;
+                    lastRaiser_ = currentPlayer_;
+                    actionsSinceRaise_ = 0;
+                    os << p.name << " 加注到 " << currentBet_;
+                } else {
+                    // 不足最小加注幅度：按跟注/全下处理，不重新开启行动
+                    actionsSinceRaise_++;
+                    os << p.name << " 全下补注到 " << currentBet_;
+                }
+
                 actionsThisStreet_++;
                 toNextPlayer();
                 break;
@@ -441,6 +434,7 @@ public:
         }
 
         s.currentBet = currentBet_;
+        s.minRaiseSize = minRaiseSize();
         if (currentPlayer_>=0)
             s.minToCall = std::max(0, currentBet_ - players_[currentPlayer_].contributionThisRound);
         s.currentPlayerSeat = currentPlayer_;
@@ -451,6 +445,14 @@ public:
     }
 
     bool isHandOver() const { return street_==Street::Showdown && !awaitingAction_; }
+    const std::vector<Player_2>& players() const { return players_; }
+    const std::vector<Card>& community() const { return community_; }
+    Street street() const { return street_; }
+    int potAmount() const { return pot_.amount; }
+    int currentBet() const { return currentBet_; }
+    int minRaiseSize() const { return (currentBet_==0) ? bigBlind_ : std::max(bigBlind_, lastRaiseSize_); }
+    int bigBlind() const { return bigBlind_; }
+    int smallBlind() const { return smallBlind_; }
     std::string awardString() const { return awardMsg_; }
     bool canStartAnotherHand() const { int alive=0; for (auto&p:players_) if (p.stack>0) alive++; return alive>=2; }
 
@@ -483,14 +485,91 @@ private:
     int currentPlayer_{-1};
     int lastRaiser_{-1};
     int currentBet_{0};
+    int lastRaiseSize_{20}; // 上一次有效加注幅度（用于最小加注额）
     bool awaitingAction_{false};
     Street street_{Street::Preflop};
 
     int actionsThisStreet_{0}; // 该街发生的动作数（用于“至少行动过一次再切街”）
+    int actionsSinceRaise_{0};  // 自上次有效加注后已行动的人数
 
     std::function<void(const std::string&)> logger_{};
     std::function<void(const GameStateSnapshot&)> onState_{};
     std::string lastLog_{}, awardMsg_{};
+    std::function<Action_2(const Game&, const Player_2&, int)> botPolicy_{};
+
+    Action_2 defaultBotAction(const Player_2& p, int need){
+        int samples = 500;
+        if (const char* s = std::getenv("TEXAS_SAMPLES")) {
+            try { samples = std::max(50, std::min(3000, (int)std::strtol(s,nullptr,10))); } catch(...) {}
+        }
+
+        std::vector<Card> knownBoard = community_;
+        double winProb = estimateWinProb(p.hole, knownBoard, samples); // 0..1
+        double potSize = (double)pot_.amount;
+        double potOdds = (need>0) ? ((double)need / (potSize + need)) : 0.0;
+
+        // 根据当前街道收紧阈值，河牌更谨慎
+        double tighten = 0.0;
+        switch (street_) {
+            case Street::Flop:     tighten = 0.03; break;
+            case Street::Turn:     tighten = 0.05; break;
+            case Street::River:    tighten = 0.07; break;
+            default: break;
+        }
+        double strong = 0.72 - tighten; // 进入激进加注的胜率阈值
+        double medium = 0.58 - tighten * 0.6; // 轻度进攻阈值
+
+        bool shortStack = (p.stack <= bigBlind_ * 4);
+        int minRaise = minRaiseSize();
+        auto raiseTo = [&](int mult){
+            return currentBet_ + std::max(minRaise, mult * minRaise);
+        };
+
+        bool semiBluff = (!shortStack && potOdds < 0.35 && winProb > 0.34 && winProb < medium && randPct(18));
+        double margin = winProb - potOdds;
+
+        // ---- 可选择过牌的场景 ----
+        if (need <= 0) {
+            if (winProb >= strong) {
+                int mult = (winProb > strong + 0.12) ? 4 : 3;
+                if (shortStack) mult = std::min(mult, 2);
+                int target = (winProb > 0.90 && randPct(18)) ? (1<<30) : raiseTo(mult);
+                return Action_2(ActionType::Raise, target);
+            }
+            if (winProb >= medium) {
+                int mult = (street_ == Street::Preflop) ? 2 : 1;
+                return Action_2(ActionType::Raise, raiseTo(mult));
+            }
+            if (semiBluff) return Action_2(ActionType::Raise, raiseTo(1));
+            return Action_2(ActionType::CheckCall, 0);
+        }
+
+        // ---- 需要补注 ----
+        if (p.stack <= need) {
+            return (margin >= 0.06) ? Action_2(ActionType::CheckCall, 0)
+                                    : Action_2(ActionType::Fold, 0);
+        }
+
+        if (winProb >= strong) {
+            int mult = (winProb > 0.82) ? 3 : 2;
+            if (shortStack) mult = 1;
+            int target = (winProb > 0.90 && randPct(15)) ? (1<<30) : raiseTo(mult);
+            return Action_2(ActionType::Raise, target);
+        }
+
+        if (winProb >= medium) {
+            if (margin > 0.12) return Action_2(ActionType::Raise, raiseTo(2));
+            return Action_2(ActionType::CheckCall, 0);
+        }
+
+        if (semiBluff && margin > -0.03) {
+            return Action_2(ActionType::Raise, raiseTo(1));
+        }
+        if (margin >= -0.02 || potOdds < 0.22) {
+            return Action_2(ActionType::CheckCall, 0);
+        }
+        return Action_2(ActionType::Fold, 0);
+    }
 
     // ---- 工具 ----
     bool canActAtSeat(int seat) const {
@@ -565,6 +644,7 @@ private:
     bool allPlayersMatched() const {
         for (auto &p : players_) {
             if (p.folded) continue;
+            if (p.stack == 0) continue; // 全下玩家不再参与本轮下注匹配
             if (p.contributionThisRound != currentBet_) return false;
         }
         return true;
@@ -575,6 +655,8 @@ private:
         for (auto &p: players_) p.contributionThisRound = 0;
         currentBet_ = 0;
         lastRaiser_ = -1;
+        actionsSinceRaise_ = 0;
+        lastRaiseSize_ = bigBlind_;
 
         switch (street_) {
             case Street::Preflop:
@@ -617,7 +699,10 @@ private:
         if (alive <= 1) { awaitingAction_ = false; showdown(true); return; }
 
         // 若所有未弃牌玩家都与当前注持平 且 “本街所有未弃牌者至少各行动过一次”，则切街
-        if (allPlayersMatched() && actionsThisStreet_ >= alive) {
+        int actionable = 0;
+        for (auto &p : players_) if (canActAtSeat(p.seat)) actionable++;
+
+        if (allPlayersMatched() && actionsSinceRaise_ >= actionable) {
             awaitingAction_ = false;
             if (street_ == Street::River) showdown(false);
             else moveToNextStreet();
@@ -660,6 +745,156 @@ private:
     }
 };
 
+// -------------------- 强化学习策略（自博弈训练用） --------------------
+struct TrajectoryStep {
+    std::array<double,6> feats{};
+    int actionIndex{1}; // 0 fold, 1 call, 2 raise
+};
+
+class ReinforcePolicy {
+public:
+    ReinforcePolicy(){
+        for (auto &w : weights_) w.fill(0.0);
+
+        if (const char* s = std::getenv("TEXAS_TRAIN_LR")) {
+            try { lr_ = std::max(0.001, std::min(0.2, std::stod(s))); } catch(...) {}
+        }
+        if (const char* s = std::getenv("TEXAS_TRAIN_SAMPLES")) {
+            try { samples_ = std::max(40, std::min(600, (int)std::strtol(s,nullptr,10))); } catch(...) {}
+        }
+    }
+
+    Action_2 operator()(const Game& g, const Player_2& p, int need){
+        auto feats = buildFeatures(g, p, need);
+        int actionIdx = sampleAction(feats);
+        trajectories_[p.id].push_back(TrajectoryStep{feats, actionIdx});
+
+        double winProb = feats[1];
+        int minRaise = g.minRaiseSize();
+        int target = g.currentBet() + minRaise;
+        if (winProb > 0.82) target = g.currentBet() + minRaise * 3;
+        else if (winProb > 0.68) target = g.currentBet() + minRaise * 2;
+        if (winProb > 0.93 && randPct(12)) target = 1<<30; // 偶尔全下掩护
+
+        switch (actionIdx) {
+            case 0: return Action_2(ActionType::Fold, 0);
+            case 2: return Action_2(ActionType::Raise, target);
+            default: return Action_2(ActionType::CheckCall, 0);
+        }
+    }
+
+    void finalizeReward(int playerId, double reward){
+        auto it = trajectories_.find(playerId);
+        if (it == trajectories_.end()) return;
+
+        baseline_ = 0.9 * baseline_ + 0.1 * reward;
+        double advantage = reward - baseline_;
+
+        for (auto &step : it->second) {
+            auto probs = actionProbabilities(step.feats);
+            for (int a=0; a<3; ++a) {
+                double indicator = (a == step.actionIndex) ? 1.0 : 0.0;
+                double grad = (indicator - probs[a]) * advantage;
+                for (size_t k=0; k<step.feats.size(); ++k) {
+                    weights_[a][k] += lr_ * grad * step.feats[k];
+                }
+                for (double &w : weights_[a]) w *= (1.0 - entropy_); // 轻微正则化
+            }
+        }
+
+        it->second.clear();
+    }
+
+private:
+    std::array<double,6> buildFeatures(const Game& g, const Player_2& p, int need) const {
+        std::array<double,6> f{};
+        double winProb = estimateWinProb(p.hole, g.community(), samples_);
+        double potOdds = (need>0) ? ((double)need / (g.potAmount() + need)) : 0.0;
+        double stackRatio = g.bigBlind() > 0 ? std::min(5.0, (double)p.stack / g.bigBlind()) : 1.0;
+        double streetNorm = std::min(1.0, (double)((int)g.street()) / 4.0);
+        double pressure = std::min(1.0, (double)need / (g.bigBlind() * 8 + 1.0));
+
+        f[0] = 1.0;           // bias
+        f[1] = winProb;
+        f[2] = potOdds;
+        f[3] = stackRatio;
+        f[4] = streetNorm;
+        f[5] = pressure;
+        return f;
+    }
+
+    std::array<double,3> actionLogits(const std::array<double,6>& feats) const {
+        std::array<double,3> logits{0,0,0};
+        for (int a=0; a<3; ++a)
+            for (size_t k=0; k<feats.size(); ++k)
+                logits[a] += weights_[a][k] * feats[k];
+        // 轻微的动作先验
+        logits[1] += 0.15; // 默认倾向跟注
+        logits[2] += 0.05; // 加注轻微提升
+        return logits;
+    }
+
+    std::array<double,3> actionProbabilities(const std::array<double,6>& feats) const {
+        auto logits = actionLogits(feats);
+        std::array<double,3> prob{};
+        double maxL = std::max({logits[0], logits[1], logits[2]});
+        double sum = 0.0;
+        for (int i=0;i<3;++i) { prob[i] = std::exp(logits[i]-maxL); sum += prob[i]; }
+        for (int i=0;i<3;++i) prob[i] /= (sum>0 ? sum : 1.0);
+        return prob;
+    }
+
+    int sampleAction(const std::array<double,6>& feats) const {
+        auto prob = actionProbabilities(feats);
+        std::uniform_real_distribution<double> d(0.0, 1.0);
+        double r = d(globalRng());
+        double acc = 0.0;
+        for (int i=0;i<3;++i){ acc += prob[i]; if (r <= acc) return i; }
+        return 1;
+    }
+
+    std::array<std::array<double,6>,3> weights_{};
+    std::map<int, std::vector<TrajectoryStep>> trajectories_{};
+    double lr_{0.03};
+    double baseline_{0.0};
+    double entropy_{0.002};
+    int samples_{200};
+};
+
+void runTexasSelfPlayTraining(int episodes, int handsPerEpisode) {
+    episodes = std::max(1, episodes);
+    handsPerEpisode = std::max(1, handsPerEpisode);
+
+    ReinforcePolicy policy;
+
+    for (int ep=0; ep<episodes; ++ep) {
+        Game g(2);
+        g.setBotPolicy([&](const Game& game, const Player_2& pl, int need){ return policy(game, pl, need); });
+
+        g.addPlayer("LearnerA", 1000, true);
+        g.addPlayer("LearnerB", 1000, true);
+        g.setBlinds(10, 20);
+
+        for (int h=0; h<handsPerEpisode; ++h) {
+            g.startHand();
+            auto start = g.snapshot().stacks;
+
+            while (!g.isHandOver()) {
+                auto s = g.snapshot();
+                if (s.awaitingAction) g.advanceToNextAction();
+            }
+
+            auto fin = g.snapshot();
+            const auto& ps = g.players();
+            for (size_t seat=0; seat<ps.size(); ++seat) {
+                int pid = ps[seat].id;
+                double reward = fin.stacks[seat] - start[seat];
+                policy.finalizeReward(pid, reward);
+            }
+        }
+    }
+}
+
 // -------------------- 控制台 UI 辅助（仅小游戏/手动游玩用；测试不依赖交互） --------------------
 static void printState(const GameStateSnapshot& s, int seat){
     std::cout << "\n----------------------------------------\n";
@@ -698,7 +933,7 @@ static Action_2 askUser(const GameStateSnapshot& s){
         case 1: return Action_2(ActionType::Fold,0);
         case 2: return Action_2(ActionType::CheckCall,0);
         case 3: {
-            int minRaiseTo = s.currentBet + std::max(20, s.bigBlind);
+            int minRaiseTo = s.currentBet + s.minRaiseSize;
             std::cout << "加注到（>= " << minRaiseTo << "）: ";
             int tgt=0;
             if(!(std::cin >> tgt)){
