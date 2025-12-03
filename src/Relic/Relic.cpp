@@ -43,5 +43,6 @@ void LuckyRingRelic::onAcquire(Player& player) {
 // ========== ExpBookRelic ==========
 void ExpBookRelic::onAcquire(Player& player) {
     player.allocatePoints(0, 5, 0); // INT+5
+    player.changeExpEfficiency(0.2); // 经验获取效率 +20%
     std::cout << "[遗物获得] 经验之书: 经验获取效率提升\n";
 }

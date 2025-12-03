@@ -74,6 +74,7 @@ public:
     void changeDamage(int damage_amount);
     void changeDefense(int defense_amount);
     void restoreMP(int amount);
+    void changeExpEfficiency(double delta);
     void gainExp(int exp_amount);
     virtual void levelUp();
     void allocatePoints(int strPoints, int intPoints, int dexPoints);

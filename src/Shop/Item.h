@@ -88,7 +88,7 @@ class StatBoostEffect : public Effect {
     int DEX_amount;
 
 public:
-    explicit StatBoostEffect(int i_amount, int d_amount, int s_amount);
+    explicit StatBoostEffect(int s_amount, int i_amount, int d_amount);
 
     void apply(Player &player) override;
 
