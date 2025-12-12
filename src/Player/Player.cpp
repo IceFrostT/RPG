@@ -69,6 +69,11 @@ void Player::restoreMP(int amount) {
     if (MP < 0) MP = 0;
 }
 
+void Player::changeExpEfficiency(double delta) {
+    expEff += delta;
+    if (expEff < 0.1) expEff = 0.1; // 避免经验获取为负
+}
+
 bool Player::spendMP(int amount) {
     if (amount <= 0) return true;
     if (MP < amount) {
