@@ -1,5 +1,6 @@
 #include <iostream>
 #include <memory>
+#include <limits>
 #include "platform_console.h"
 
 #include "Player.h"
@@ -11,45 +12,80 @@
 #include "ItemLibrary.h"
 #include "Action.h"
 
-void characterSelection(std::unique_ptr<Player>& player) {
-    std::cout << "=== 创建角色 ===\n";
-    std::cout << "选择职业:\n1. 战士\n2. 魔法师\n3. 冒险者\n4. 刺客\n";
+namespace {
 
-    int choice;
+void drawDivider(const std::string &title) {
+    std::cout << "\n╔════════════════════════════════════╗\n";
+    std::cout << "║ " << title << "\n";
+    std::cout << "╚════════════════════════════════════╝\n";
+}
+
+int readChoice(int min, int max) {
+    int choice = 0;
+    while (true) {
+        std::cout << "➤ 请输入 " << min << "-" << max << " 的数字: ";
+        if (std::cin >> choice && choice >= min && choice <= max) {
+            return choice;
+        }
+        std::cin.clear();
+        std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
+        std::cout << "输入无效，请重新输入。\n";
+    }
+}
+
+std::string readName() {
     std::string name;
-    std::cout << "输入选项: ";
-    std::cin >> choice;
+    while (name.empty()) {
+        std::cout << "➤ 请输入角色名: ";
+        std::cin >> name;
+        if (name.empty()) {
+            std::cout << "角色名不能为空，请重新输入。\n";
+        }
+    }
+    return name;
+}
 
-    std::cout << "输入角色名: ";
-    std::cin >> name;
+void characterSelection(std::unique_ptr<Player>& player) {
+    drawDivider("创建角色");
+    std::cout << "请选择职业:\n";
+    std::cout << "  1. ⚔️  战士\n";
+    std::cout << "  2. ✨  法师\n";
+    std::cout << "  3. 🧭 冒险者\n";
+    std::cout << "  4. 🗡️  刺客\n";
+
+    int choice = readChoice(1, 4);
+    std::string name = readName();
 
     switch(choice) {
         case 1:
             player = std::make_unique<Warrior>(name);
-            std::cout << "创建战士: " << name << "\n";
+            std::cout << "已创建战士: " << name << "\n";
             break;
         case 2:
             player = std::make_unique<Mage>(name);
-            std::cout << "创建魔法师: " << name << "\n";
+            std::cout << "已创建法师: " << name << "\n";
             break;
         case 4:
             player = std::make_unique<Assassin>(name);
-            std::cout << "创建刺客: " << name << "\n";
+            std::cout << "已创建刺客: " << name << "\n";
             break;
         default:
             player = std::make_unique<Player>(name, 100);
-            std::cout << "创建冒险者: " << name << "\n";
+            std::cout << "已创建冒险者: " << name << "\n";
             break;
     }
 
+    drawDivider("初始状态");
     player->display();
+}
+
 }
 
 int main() {
     // 设置 UTF-8 控制台
     configure_console();
 
-    std::cout << "欢迎来到冰霜冒险世界！\n";
+    drawDivider("欢迎来到冰霜冒险世界！");
 
     std::unique_ptr<Player> player;
     characterSelection(player);
